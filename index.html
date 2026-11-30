@@ -119,7 +119,6 @@ input:focus,select:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .picker{display:none;margin:16px 0 0;border:2.5px solid var(--ink);border-radius:18px;background:var(--paper);padding:16px}
 .picker.show{display:block}
 .picker-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
-.picker-bar input{flex:1 1 220px;padding:9px 12px;font-size:15px}
 .chk{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .chk input{width:18px;height:18px;accent-color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute-l);margin:0 0 12px}
@@ -319,7 +318,6 @@ footer a{color:var(--yellow)}
 
             <div class="picker show" id="picker">
               <div class="picker-bar">
-                <input type="text" id="tsearch" placeholder="🔍 搜尋桌名或班級，找朋友那桌" />
                 <label class="chk"><input type="checkbox" id="onlyFree" /> 只看還坐得下的</label>
               </div>
               <div class="legend"><span><i class="lu"></i>已有人</span><span><i class="lf"></i>空位</span><span><i class="ls"></i>你的位子</span><span><i class="lr"></i>保留給朋友</span><span id="capInfo"></span></div>
@@ -501,12 +499,10 @@ footer a{color:var(--yellow)}
   }
 
   function renderTables() {
-    var q = $("tsearch").value.trim().toLowerCase(), onlyFree = $("onlyFree").checked, n = need();
+    var onlyFree = $("onlyFree").checked, n = need();
     var html = "";
     state.tables.forEach(function (T) {
       var left = freeFor(T), ok = left >= n, res = invitedTo(T) ? 0 : (T.reserved || 0);
-      var hay = (T.name + " " + T.people.map(function (p) { return p.c + " " + p.n; }).join(" ")).toLowerCase();
-      if (q && hay.indexOf(q) < 0 && String(T.no) !== q) return;
       if (onlyFree && !ok) return;
       var isSel = state.selected === T.no;
       html += '<button type="button" class="tbl' + (isSel ? " sel" : "") + (T.used ? "" : " empty") + '" data-no="' + T.no + '"' + (ok ? "" : " disabled") +
@@ -514,7 +510,7 @@ footer a{color:var(--yellow)}
         '<span class="tno">TABLE ' + T.no + '</span><span class="tnm">' + (T.name ? esc(T.name) : T.used ? "（未命名）" : "空桌・開一桌") + "</span>" +
         '<span class="tleft">' + (left <= 0 ? (res ? "保留給朋友" : "已坐滿") : "剩 " + left + " 位") + (res && left > 0 ? "・保留 " + res : "") + "</span></button>";
     });
-    $("tgrid").innerHTML = html || '<div class="loading-t">找不到符合的桌子</div>';
+    $("tgrid").innerHTML = html || '<div class="loading-t">目前沒有坐得下的桌子，可以選「主辦安排」</div>';
     renderDetail();
     renderTotal();
   }
@@ -569,7 +565,6 @@ footer a{color:var(--yellow)}
     $("e-table").classList.remove("show");
     renderTables();
   });
-  $("tsearch").addEventListener("input", renderTables);
   $("onlyFree").addEventListener("change", renderTables);
   $("cls").addEventListener("change", function () { $("cls").classList.remove("has-error"); $("e-cls").classList.remove("show"); renderTotal(); });
   $("name").addEventListener("input", function () { $("name").classList.remove("has-error"); $("e-name").classList.remove("show"); renderDetail(); });
