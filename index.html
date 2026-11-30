@@ -245,7 +245,7 @@ footer a{color:var(--yellow)}
       <p class="bank-note">匯款後請填寫帳號後 5 碼，並私訊 <a href="https://page.line.me/eei8717i" target="_blank" rel="noopener"><b>NID 官方帳號</b></a> 確認，名額才算保留 ✅</p>
     </div>
     <div class="seat-how">
-      <div><span class="n">01</span><b>開一桌</b><p>選一張空桌、取個名字。開桌至少 3 人，要幫朋友保留位子（保留到 12/6）</p></div>
+      <div><span class="n">01</span><b>開一桌</b><p>選一張空桌、取個名字。開桌至少 5 人，要幫朋友保留位子（保留到 12/6）；可自行開的桌最多 10 桌</p></div>
       <div><span class="n">02</span><b>揪人</b><p>報名完把「揪人連結」丟到 LINE，朋友點開就直接選好同一桌；保留的位子只有拿連結的人能坐</p></div>
       <div><span class="n">03</span><b>湊滿 10 人</b><p>也可以直接加入還有空位的桌，或交給主辦安排</p></div>
     </div>
@@ -389,7 +389,8 @@ footer a{color:var(--yellow)}
   var FEE_MEMBER = 1000, FEE_PARTNER = 1500, FEE_COACH = 0;
   var COACH_CLASS = "NID 教練";
   var AUTO_SEAT = "主辦安排";
-  var MIN_OPEN = 3;                                          // 開新桌至少幾人（跟 Code.gs 一致）
+  var MIN_OPEN = 5;                                          // 開新桌至少幾人（跟 Code.gs 一致）
+  var MAX_OPEN = 10;                                         // 學員自己開的桌最多幾桌（跟 Code.gs 一致）
   var RESERVE_UNTIL = new Date("2026-12-06T23:59:59+08:00");  // 保留位子到期（跟 Code.gs 一致）
   var CLASSES = [
     "週一北田跑步班", "週一大同初階跑步班", "週一中正初階跑步班", "週一北田跑者養成班", "週一內湖初階跑步班",
@@ -405,7 +406,7 @@ footer a{color:var(--yellow)}
 
   var DEMO = !SCRIPT_URL;
   var $ = function (id) { return document.getElementById(id); };
-  var state = { tables: [], selected: null, inviteTable: null, invite: null };
+  var state = { tables: [], openedCount: 0, selected: null, inviteTable: null, invite: null };
   var untilTxt = (RESERVE_UNTIL.getMonth() + 1) + "/" + RESERVE_UNTIL.getDate();
   function reserveActive() { return new Date() <= RESERVE_UNTIL; }
 
@@ -444,7 +445,8 @@ footer a{color:var(--yellow)}
       s[2].forEach(function (p) { T.used += p[2]; T.people.push({ n: mask(p[0]), c: p[1], p: p[2] > 1 }); });
     });
     t[2].reserved = 4; t[2].name = "大同揪一桌"; t[2]._code = "DEMO42";
-    return { status: "ok", tables: t, seatsPerTable: SEATS, autoCount: 6 };
+    var openedCount = 5;   // 假資料：第 1、2、3、5、8 桌是學員自己開的
+    return { status: "ok", tables: t, seatsPerTable: SEATS, autoCount: 6, openedCount: openedCount };
   }
 
   function loadTables(cb) {
@@ -464,13 +466,15 @@ footer a{color:var(--yellow)}
 
   /* 這桌對我來說還有幾個位子（拿到邀請碼的人可以坐保留位） */
   function invitedTo(T) { return !!(state.invite && state.invite.ok && state.invite.table === T.no); }
-  function freeFor(T) { return SEATS - T.used - (invitedTo(T) ? 0 : (T.reserved || 0)); }
+  function openFull(T) { return !T.used && !(T.reserved || 0) && state.openedCount >= MAX_OPEN; }
+  function freeFor(T) { return openFull(T) ? 0 : SEATS - T.used - (invitedTo(T) ? 0 : (T.reserved || 0)); }
 
   function applyTables(d) {
     state.tables = d.tables || [];
+    state.openedCount = d.openedCount || 0;
     if (state.invite && d.inviteOk !== undefined) state.invite.ok = !!d.inviteOk;
     var used = state.tables.reduce(function (s, t) { return s + t.used; }, 0) + (d.autoCount || 0);
-    $("capInfo").textContent = "｜目前 " + used + " 人報名，共 " + (TABLE_COUNT * SEATS) + " 個位子";
+    $("capInfo").textContent = "｜目前 " + used + " 人報名，共 " + (TABLE_COUNT * SEATS) + " 個位子｜可自行開桌還剩 " + Math.max(0, MAX_OPEN - state.openedCount) + " 桌";
     if (state.inviteTable) {
       var T = state.tables[state.inviteTable - 1];
       if (T) {
@@ -509,8 +513,8 @@ footer a{color:var(--yellow)}
       var isSel = state.selected === T.no;
       html += '<button type="button" class="tbl' + (isSel ? " sel" : "") + (T.used ? "" : " empty") + '" data-no="' + T.no + '"' + (ok ? "" : " disabled") +
         ' aria-label="第 ' + T.no + ' 桌，剩 ' + left + ' 位">' + tableSvg(T, isSel ? n : 0) +
-        '<span class="tno">TABLE ' + T.no + '</span><span class="tnm">' + (T.name ? esc(T.name) : T.used ? "（未命名）" : "空桌・開一桌") + "</span>" +
-        '<span class="tleft">' + (left <= 0 ? (res ? "保留給朋友" : "已坐滿") : "剩 " + left + " 位") + (res && left > 0 ? "・保留 " + res : "") + "</span></button>";
+        '<span class="tno">TABLE ' + T.no + '</span><span class="tnm">' + (T.name ? esc(T.name) : T.used ? "（未命名）" : openFull(T) ? "留給主辦安排" : "空桌・開一桌") + "</span>" +
+        '<span class="tleft">' + (left <= 0 ? (openFull(T) ? "開桌已滿 10 桌" : res ? "保留給朋友" : "已坐滿") : "剩 " + left + " 位") + (res && left > 0 ? "・保留 " + res : "") + "</span></button>";
     });
     $("tgrid").innerHTML = html || '<div class="loading-t">目前沒有坐得下的桌子，可以選「主辦安排」</div>';
     renderDetail();
@@ -642,7 +646,7 @@ footer a{color:var(--yellow)}
         var fee = (p.cls === COACH_CLASS ? FEE_COACH : FEE_MEMBER) + FEE_PARTNER * p.guests, tn = "", code = "", reserve = 0;
         if (p.table !== AUTO_SEAT) {
           var T = state.demo.tables[+p.table - 1], opening = !T.used, k = 1 + p.guests; tn = T.name || p.tname;
-          if (opening) { T.reserved = p.reserve; T._code = p.reserve ? "DEMO" + T.no : ""; reserve = p.reserve; }
+          if (opening) { T.reserved = p.reserve; T._code = p.reserve ? "DEMO" + T.no : ""; reserve = p.reserve; state.demo.openedCount = (state.demo.openedCount || 0) + 1; }
           else if (p.code && T.reserved) T.reserved = Math.max(0, T.reserved - k);
           T.name = tn; T.used += k; T.people.push({ n: mask(p.name), c: p.cls, p: p.guests }); code = T._code || "";
           done(p, { status: "ok", table: +p.table, tname: tn, fee: fee, count: k, code: code, reserve: reserve });
