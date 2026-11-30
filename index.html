@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NID 2026 尾牙報名</title>
-<meta name="description" content="2026/12/26（六）18:00 入場、18:30 開始，晶宴會館－民權館。NID 會員 $1,000、攜伴 $1,500、教練免費，12/10 報名截止。報名時可以選座位、揪人湊一桌。" />
+<meta name="description" content="2026/12/26（六）18:00 入場、18:30 開始，晶宴會館－民權館。NID 會員 $1,000、攜伴 $1,500、教練免費，12/10 報名截止。報名時可以開一桌、揪朋友湊滿 10 人。" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -142,6 +142,10 @@ input:focus,select:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .detail .you{background:var(--yellow);font-weight:700}
 .tname-field{margin:12px 0 0;display:none}
 .tname-field.show{display:block}
+.groupbox{display:none;margin:12px 0 0;background:var(--cream);border:2.5px solid var(--ink);border-radius:14px;padding:12px 16px;font-size:15px}
+.groupbox.show{display:block}
+.groupbox.bad{background:#FDE7E4;border-color:var(--red)}
+#joinBtn{flex:none}
 .loading-t{text-align:center;padding:30px;color:var(--mute-l);font-weight:700}
 
 /* TOTAL */
@@ -245,9 +249,9 @@ footer a{color:var(--yellow)}
       <p class="bank-note">匯款後請填寫帳號後 5 碼，並私訊 <a href="https://page.line.me/eei8717i" target="_blank" rel="noopener"><b>NID 官方帳號</b></a> 確認，名額才算保留 ✅</p>
     </div>
     <div class="seat-how">
-      <div><span class="n">01</span><b>開一桌</b><p>選一張空桌、取個名字。開桌至少 5 人，要幫朋友保留位子（保留到 12/6）；可自行開的桌最多 10 桌</p></div>
-      <div><span class="n">02</span><b>揪人</b><p>報名完把「揪人連結」丟到 LINE，朋友點開就直接選好同一桌；保留的位子只有拿連結的人能坐</p></div>
-      <div><span class="n">03</span><b>湊滿 10 人</b><p>也可以直接加入還有空位的桌，或交給主辦安排</p></div>
+      <div><span class="n">01</span><b>開一桌</b><p>座位選「湊 10 人開一桌」，取個桌名</p></div>
+      <div><span class="n">02</span><b>揪人</b><p>報名完把「揪人連結」丟到 LINE，朋友點開就直接加入你這桌</p></div>
+      <div><span class="n">03</span><b>湊滿 10 人</b><p>滿 10 人（含攜伴）就成桌、寄成桌通知；沒湊滿的，12/10 截止後由主辦補滿</p></div>
     </div>
   </div>
 </section>
@@ -313,30 +317,25 @@ footer a{color:var(--yellow)}
 
           <div class="field">
             <span class="lbl">座位 <span class="req">*</span></span>
-            <div class="pickgrid">
-              <label class="pick"><input type="radio" name="seatmode" value="pick" checked /><span class="box"><span class="pt">🪑 自己選桌</span><span class="pd">開一桌，或加入朋友那桌</span></span><span class="tick">✓</span></label>
-              <label class="pick"><input type="radio" name="seatmode" value="auto" /><span class="box"><span class="pt">🎲 主辦安排</span><span class="pd">送出後自動排進有空位的桌</span></span><span class="tick">✓</span></label>
+            <div class="pickgrid three">
+              <label class="pick"><input type="radio" name="seatmode" value="open" /><span class="box"><span class="pt">🙋 湊 10 人開一桌</span><span class="pd">取桌名、揪朋友</span></span><span class="tick">✓</span></label>
+              <label class="pick"><input type="radio" name="seatmode" value="join" /><span class="box"><span class="pt">🤝 加入朋友的桌</span><span class="pd">用朋友的揪人連結</span></span><span class="tick">✓</span></label>
+              <label class="pick"><input type="radio" name="seatmode" value="auto" /><span class="box"><span class="pt">🎲 主辦安排</span><span class="pd">截止後幫你排桌</span></span><span class="tick">✓</span></label>
             </div>
-
-            <div class="picker show" id="picker">
-              <div class="picker-bar">
-                <label class="chk"><input type="checkbox" id="onlyFree" /> 只看還坐得下的</label>
-              </div>
-              <div class="legend"><span><i class="lu"></i>已有人</span><span><i class="lf"></i>空位</span><span><i class="ls"></i>你的位子</span><span><i class="lr"></i>保留給朋友</span><span id="capInfo"></span></div>
-              <div class="tgrid" id="tgrid"><div class="loading-t">座位載入中…</div></div>
-              <div class="detail" id="detail"></div>
-              <div class="tname-field" id="tnameField">
-                <label class="lbl" for="tname">幫這桌取個名字（選填）</label>
-                <input type="text" id="tname" maxlength="20" placeholder="例：週三北田 吃好吃滿桌" />
-                <p class="hint">你是這桌第一位，桌名會顯示在座位圖上，朋友比較好找。</p>
-                <div id="reserveBox" style="margin-top:14px">
-                  <label class="lbl" for="reserve">幫朋友保留幾個位子 <span class="req">*</span></label>
-                  <select id="reserve"></select>
-                  <p class="hint" id="reserveHint"></p>
-                </div>
-              </div>
+            <div class="sub-field" id="openField">
+              <label class="lbl" for="tname">桌名（選填）</label>
+              <input type="text" id="tname" maxlength="20" placeholder="例：週三北田 吃好吃滿桌" />
+              <p class="hint">報名後會拿到「揪人連結」，朋友點開就會加入這桌。湊滿 10 人（含攜伴）就成桌，系統會寄「成桌通知」；12/10 截止時還沒湊滿，主辦會幫你們補滿。</p>
             </div>
-            <p class="err" id="e-table">請點選一張桌子，或改選「主辦安排」</p>
+            <div class="sub-field" id="joinField">
+              <label class="lbl" for="joinCode">朋友給的揪人連結或邀請碼 <span class="req">*</span></label>
+              <div class="grow"><input type="text" id="joinCode" maxlength="200" placeholder="貼上連結，或輸入 6 碼邀請碼" /><button type="button" class="btn" id="joinBtn">查詢</button></div>
+              <div class="groupbox" id="groupBox"></div>
+            </div>
+            <div class="sub-field" id="autoField">
+              <p class="hint">12/10 截止後由主辦排桌，會再寄「最終座位通知」告訴你桌號。</p>
+            </div>
+            <p class="err" id="e-seat">請選擇座位方式</p>
           </div>
 
           <div class="total" id="total"></div>
@@ -360,9 +359,9 @@ footer a{color:var(--yellow)}
     </div></div>
         <p class="mailnote" id="mailNote"></p>
         <div class="share" id="share">
-          <h4>📣 揪人坐你這桌</h4>
-          <p>把連結丟給朋友，他點開就會直接選好<b id="shareTable"></b>。</p>
-          <p id="shareRes" style="font-weight:700"></p>
+          <h4>📣 揪朋友湊滿 10 人</h4>
+          <p>把連結丟給朋友，他點開就會直接加入<b id="shareName"></b>（邀請碼 <b id="shareCode"></b>）。</p>
+          <p id="shareCount" style="font-weight:700"></p>
           <div class="url"><input type="text" id="shareUrl" readonly /><button type="button" class="btn" id="copyBtn">複製</button></div>
           <a class="btn line" id="lineShare" href="#" target="_blank" rel="noopener">用 LINE 分享</a>
         </div>
@@ -383,15 +382,11 @@ footer a{color:var(--yellow)}
 
   /* ═══ 設定（要跟 Code.gs 一致）═══ */
   var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypoZM-w1l9oeMdo1AC9MkNxppXk5pHuxoUWfF3CFxqJ_b9ZgjCrbwaRx2xi76b-fZWig/exec";          // Apps Script /exec 網址；留空＝本機預覽用的假資料
-  var TABLE_COUNT = 15;
-  var CLOSE_AT = new Date("2026-12-10T23:59:59+08:00");   // 報名截止（跟 Code.gs 一致）
-  var SEATS = 10;
+  var CLOSE_AT = new Date("2026-12-10T23:59:59+08:00");   // 報名截止
+  var SEATS = 10;                                          // 一桌幾人
   var FEE_MEMBER = 1000, FEE_PARTNER = 1500, FEE_COACH = 0;
   var COACH_CLASS = "NID 教練";
-  var AUTO_SEAT = "主辦安排";
-  var MIN_OPEN = 5;                                          // 開新桌至少幾人（跟 Code.gs 一致）
-  var MAX_OPEN = 10;                                         // 學員自己開的桌最多幾桌（跟 Code.gs 一致）
-  var RESERVE_UNTIL = new Date("2026-12-06T23:59:59+08:00");  // 保留位子到期（跟 Code.gs 一致）
+  var PENDING = "湊桌中";
   var CLASSES = [
     "週一北田跑步班", "週一大同初階跑步班", "週一中正初階跑步班", "週一北田跑者養成班", "週一內湖初階跑步班",
     "週二中正初階跑步班", "週二龍江跑步班", "週二板一初階跑步班", "週二內湖跑步班",
@@ -406,9 +401,10 @@ footer a{color:var(--yellow)}
 
   var DEMO = !SCRIPT_URL;
   var $ = function (id) { return document.getElementById(id); };
-  var state = { tables: [], openedCount: 0, selected: null, inviteTable: null, invite: null };
-  var untilTxt = (RESERVE_UNTIL.getMonth() + 1) + "/" + RESERVE_UNTIL.getDate();
-  function reserveActive() { return new Date() <= RESERVE_UNTIL; }
+  var state = { group: null, checking: false };
+  // 假資料（只在沒有 SCRIPT_URL 時用）
+  var demoGroups = { DEMO42: { name: "大同揪一桌", count: 6 }, FULL10: { name: "已湊滿的桌", count: 10 } };
+  var demoN = 0;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var EMAIL_RE = /^[^\s@]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -423,7 +419,6 @@ footer a{color:var(--yellow)}
     return "";
   }
   function money(n) { return "$" + Number(n).toLocaleString("en-US"); }
-  function mask(n) { var s = Array.from(n); return s.length <= 1 ? n : s.length === 2 ? s[0] + "○" : s[0] + new Array(s.length - 1).join("○") + s[s.length - 1]; }
 
   /* 班級下拉 */
   var sel = $("cls");
@@ -431,152 +426,76 @@ footer a{color:var(--yellow)}
     var o = document.createElement("option"); o.value = c; o.textContent = c === COACH_CLASS ? "🙌 " + c : c; sel.appendChild(o);
   });
 
-  /* 假資料（只在沒有 SCRIPT_URL 時用） */
-  function demoTables() {
-    var t = [];
-    for (var i = 1; i <= TABLE_COUNT; i++) t.push({ no: i, name: "", used: 0, reserved: 0, people: [] });
-    var seed = [[1, "週三北田吃好吃滿", [["林晉丞", "週三北田跑步班", 1], ["王小明", "週三北田跑步班", 1], ["陳美玲", "週三北田初階跑步班", 1], ["張家豪", "週三北田跑步班", 1], ["李宜庭", "週三北田跑步班", 1], ["吳承恩", "週三北田跑步班", 1], ["周杰", "週三北田跑步班", 1], ["黃志明", "週三北田跑步班", 1], ["許雅婷", "週三北田跑步班", 1], ["蔡宗翰", "週三北田跑步班", 1]]],
-      [2, "內湖跑步班一桌", [["鄭雅文", "週二內湖跑步班", 2], ["郭建宏", "週二內湖跑步班", 1], ["楊佩珊", COACH_CLASS, 1]]],
-      [3, "", [["謝承勳", "週一大同初階跑步班", 1]]],
-      [5, "HYROX 戰士", [["Jerry", "週六HYROX訓練營", 2], ["Daren", "週日HYROX訓練營", 2], ["劉怡君", "週六HYROX訓練營", 1], ["彭冠宇", "週六HYROX訓練營", 1], ["高嘉玲", "週六HYROX訓練營", 1]]],
-      [8, "板橋跑步趴", [["蘇鈺婷", "週三板橋跑步班", 2], ["曾柏翰", "週五板橋初階跑步班", 1], ["賴韻如", "週二板一初階跑步班", 1]]]];
-    seed.forEach(function (s) {
-      var T = t[s[0] - 1]; T.name = s[1];
-      s[2].forEach(function (p) { T.used += p[2]; T.people.push({ n: mask(p[0]), c: p[1], p: p[2] > 1 }); });
-    });
-    t[2].reserved = 4; t[2].name = "大同揪一桌"; t[2]._code = "DEMO42";
-    var openedCount = 5;   // 假資料：第 1、2、3、5、8 桌是學員自己開的
-    return { status: "ok", tables: t, seatsPerTable: SEATS, autoCount: 6, openedCount: openedCount };
-  }
-
-  function loadTables(cb) {
-    if (DEMO) {
-      setTimeout(function () {
-        var d = state.demo || (state.demo = demoTables());
-        if (state.invite) d.inviteOk = d.tables[state.invite.table - 1]._code === state.invite.code;
-        applyTables(d); cb && cb();
-      }, 300);
-      return;
-    }
-    var q = state.invite ? "&table=" + state.invite.table + "&k=" + encodeURIComponent(state.invite.code) : "";
-    fetch(SCRIPT_URL + "?action=tables" + q + "&t=" + Date.now()).then(function (r) { return r.json(); })
-      .then(function (d) { applyTables(d); cb && cb(); })
-      .catch(function () { $("tgrid").innerHTML = '<div class="loading-t">座位載入失敗，請重新整理頁面。</div>'; });
-  }
-
-  /* 這桌對我來說還有幾個位子（拿到邀請碼的人可以坐保留位） */
-  function invitedTo(T) { return !!(state.invite && state.invite.ok && state.invite.table === T.no); }
-  function openFull(T) { return !T.used && !(T.reserved || 0) && state.openedCount >= MAX_OPEN; }
-  function freeFor(T) { return openFull(T) ? 0 : SEATS - T.used - (invitedTo(T) ? 0 : (T.reserved || 0)); }
-
-  function applyTables(d) {
-    state.tables = d.tables || [];
-    state.openedCount = d.openedCount || 0;
-    if (state.invite && d.inviteOk !== undefined) state.invite.ok = !!d.inviteOk;
-    var used = state.tables.reduce(function (s, t) { return s + t.used; }, 0) + (d.autoCount || 0);
-    $("capInfo").textContent = "｜目前 " + used + " 人報名，共 " + (TABLE_COUNT * SEATS) + " 個位子｜可自行開桌還剩 " + Math.max(0, MAX_OPEN - state.openedCount) + " 桌";
-    if (state.inviteTable) {
-      var T = state.tables[state.inviteTable - 1];
-      if (T) {
-        var f = freeFor(T);
-        $("invite").innerHTML = "🎉 朋友揪你坐 <b>第 " + T.no + " 桌" + (T.name ? "「" + esc(T.name) + "」" : "") + "</b>" +
-          (f > 0 ? (invitedTo(T) && T.reserved ? "，有幫你保留位子，" : "，") + "已經幫你選好了，填完資料送出就好！" : "，可惜這桌已經坐滿了，請選其他桌。");
-        $("invite").classList.add("show");
-        if (state.selected == null && f >= need()) state.selected = T.no;
-      }
-      state.inviteTable = null;
-    }
-    if (state.selected && freeFor(state.tables[state.selected - 1]) < need()) state.selected = null;
-    renderTables();
-  }
-
   function guests() { return +document.querySelector("input[name=partner]:checked").value || 0; }
   function need() { return 1 + guests(); }
+  function seatMode() { var c = document.querySelector("input[name=seatmode]:checked"); return c ? c.value : ""; }
+  function dietOf(i) { var c = document.querySelector("input[name=diet" + i + "]:checked"); return c ? c.value : ""; }
 
-  function tableSvg(T, mine) {
-    var res = invitedTo(T) ? 0 : (T.reserved || 0);
-    var out = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="19" fill="' + (T.used >= SEATS ? "#1A1410" : "#FFF9E0") + '" stroke="#1A1410" stroke-width="2.5"/>';
-    for (var i = 0; i < SEATS; i++) {
-      var a = (i / SEATS) * Math.PI * 2 - Math.PI / 2, x = 40 + Math.cos(a) * 32, y = 40 + Math.sin(a) * 32;
-      var fill = i < T.used ? "#1A1410" : i < T.used + mine ? "#FADF4B" : i >= SEATS - res ? "#FDB6D8" : "#fff";
-      out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5.6" fill="' + fill + '" stroke="#1A1410" stroke-width="2"/>';
-    }
-    return out + "</svg>";
+  /* 揪人連結／邀請碼 → 邀請碼 */
+  function parseCode(s) {
+    s = String(s || "").trim();
+    var m = s.match(/[?&]k=([A-Za-z0-9]+)/);
+    if (m) return m[1].toUpperCase();
+    m = s.match(/^[A-Za-z0-9]{4,10}$/);
+    return m ? s.toUpperCase() : "";
   }
 
-  function renderTables() {
-    var onlyFree = $("onlyFree").checked, n = need();
-    var html = "";
-    state.tables.forEach(function (T) {
-      var left = freeFor(T), ok = left >= n, res = invitedTo(T) ? 0 : (T.reserved || 0);
-      if (onlyFree && !ok) return;
-      var isSel = state.selected === T.no;
-      html += '<button type="button" class="tbl' + (isSel ? " sel" : "") + (T.used ? "" : " empty") + '" data-no="' + T.no + '"' + (ok ? "" : " disabled") +
-        ' aria-label="第 ' + T.no + ' 桌，剩 ' + left + ' 位">' + tableSvg(T, isSel ? n : 0) +
-        '<span class="tno">TABLE ' + T.no + '</span><span class="tnm">' + (T.name ? esc(T.name) : T.used ? "（未命名）" : openFull(T) ? "留給主辦安排" : "空桌・開一桌") + "</span>" +
-        '<span class="tleft">' + (left <= 0 ? (openFull(T) ? "開桌已滿 10 桌" : res ? "保留給朋友" : "已坐滿") : "剩 " + left + " 位") + (res && left > 0 ? "・保留 " + res : "") + "</span></button>";
-    });
-    $("tgrid").innerHTML = html || '<div class="loading-t">目前沒有坐得下的桌子，可以選「主辦安排」</div>';
-    renderDetail();
+  function renderGroup() {
+    var box = $("groupBox"), g = state.group;
+    if (state.checking) { box.innerHTML = "查詢中…"; box.className = "groupbox show"; return; }
+    if (!g) { box.className = "groupbox"; box.innerHTML = ""; return; }
+    if (!g.found) {
+      box.className = "groupbox show bad";
+      box.innerHTML = "找不到這個揪人連結或邀請碼，請跟朋友再確認一次。";
+    } else {
+      var left = SEATS - g.count, ok = left >= need();
+      box.className = "groupbox show" + (ok ? "" : " bad");
+      box.innerHTML = "🪑 加入「<b>" + esc(g.name) + "</b>」，目前 <b>" + g.count + "/" + SEATS + "</b> 人" +
+        (g.table ? "（已成桌：第 " + g.table + " 桌）" : "") +
+        (ok ? (left === need() ? "<br />你們加入就剛好湊滿 10 人，成桌！🎉" : "") :
+          "<br />只剩 " + Math.max(0, left) + " 個位子，坐不下你們 " + need() + " 位。可以自己開一桌，或選主辦安排。");
+    }
     renderTotal();
   }
 
-  function renderDetail() {
-    var d = $("detail"), tf = $("tnameField");
-    if (!state.selected || seatMode() !== "pick") { d.classList.remove("show"); tf.classList.remove("show"); return; }
-    var T = state.tables[state.selected - 1], n = need();
-    var you = ($("name").value.trim() || "你") + (n > 1 ? "＋攜伴 " + (n - 1) + " 位" : "");
-    var res = T.reserved || 0;
-    d.innerHTML = "<h4>第 " + T.no + " 桌" + (T.name ? "「" + esc(T.name) + "」" : "") + "　" + (T.used + n) + "/" + SEATS + "</h4>" +
-      (T.used ? "已經在這桌：" : "這桌還沒有人，你是第一位！") +
-      "<ul>" + T.people.map(function (p) { return "<li>" + esc(p.n) + (p.p ? " +" + (p.p === true ? 1 : p.p) : "") + "｜" + esc(p.c) + (p.a ? "（主辦安排）" : "") + "</li>"; }).join("") +
-      '<li class="you">' + esc(you) + "</li></ul>" +
-      (res ? '<p class="hint" style="margin-top:8px">這桌有 ' + res + " 個位子保留給開桌的朋友（到 " + untilTxt + "）" +
-        (invitedTo(T) ? "，你是被邀請的，可以坐。" : "，要用揪人連結才能坐。") + "</p>" : "");
-    d.classList.add("show");
-    var opening = !T.used;
-    tf.classList.toggle("show", opening);
-    if (opening) buildReserve(n);
+  function checkGroup(code) {
+    if (!code) { state.group = null; renderGroup(); return; }
+    state.checking = true; renderGroup();
+    var finish = function (g) { state.checking = false; state.group = g; state.group.code = code; renderGroup(); };
+    if (DEMO) { setTimeout(function () { var d = demoGroups[code]; finish(d ? { found: true, name: d.name, count: d.count } : { found: false }); }, 300); return; }
+    fetch(SCRIPT_URL + "?action=group&k=" + encodeURIComponent(code) + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) { finish(d.found ? { found: true, name: d.name, count: d.count, table: d.table } : { found: false }); })
+      .catch(function () { state.checking = false; state.group = null; $("groupBox").className = "groupbox show bad"; $("groupBox").innerHTML = "查詢失敗，請再試一次。"; });
   }
 
-  /* 開新桌：保留位子的選項（自己＋攜伴＋保留 ≥ MIN_OPEN） */
-  function buildReserve(n) {
-    var box = $("reserveBox"), sel = $("reserve");
-    if (!reserveActive()) { box.style.display = "none"; sel.innerHTML = '<option value="0">0</option>'; return; }
-    box.style.display = "";
-    var min = Math.max(0, MIN_OPEN - n), max = SEATS - n, cur = +sel.value || 0, pick = Math.min(max, Math.max(cur, min)), html = "";
-    for (var i = min; i <= max; i++) html += '<option value="' + i + '"' + (i === pick ? " selected" : "") + ">" + (i ? i + " 位" : "不保留") + "</option>";
-    sel.innerHTML = html;
-    $("reserveHint").textContent = "開新桌至少要 " + MIN_OPEN + " 人（含你" + (n > 1 ? "和攜伴" : "") + "）" + (n >= MIN_OPEN ? "，你們已經滿 " + MIN_OPEN + " 人，想多揪朋友可以再保留位子" : "，請幫朋友保留位子") + "。保留到 " + untilTxt +
-      "，只有拿到你揪人連結的朋友能坐；" + untilTxt + " 之後沒坐滿的位子會開放給所有人。";
+  function showSeatFields() {
+    var m = seatMode();
+    $("openField").classList.toggle("show", m === "open");
+    $("joinField").classList.toggle("show", m === "join");
+    $("autoField").classList.toggle("show", m === "auto");
+    $("e-seat").classList.remove("show");
+    renderTotal();
   }
-
-  function seatMode() { return document.querySelector("input[name=seatmode]:checked").value; }
 
   function renderTotal() {
-    var cls = $("cls").value, g = guests(), coach = cls === COACH_CLASS;
+    var cls = $("cls").value, g = guests(), coach = cls === COACH_CLASS, m = seatMode();
     var self = coach ? FEE_COACH : FEE_MEMBER, sum = self + FEE_PARTNER * g;
+    var seat = m === "open" ? "開一桌" + ($("tname").value.trim() ? "「" + esc($("tname").value.trim()) + "」" : "") + "（湊桌中）"
+      : m === "join" ? (state.group && state.group.found ? "加入「" + esc(state.group.name) + "」" : "加入朋友的桌")
+      : m === "auto" ? "主辦安排（截止後排桌）" : "尚未選擇";
     $("total").innerHTML =
       '<div class="row"><span>' + (coach ? "🙌 教練" : "🏃 NID 會員") + "</span><span>" + (coach ? "免費" : money(self)) + "</span></div>" +
       (g ? '<div class="row"><span>👥 攜伴 × ' + g + "</span><span>" + money(FEE_PARTNER * g) + "</span></div>" : "") +
-      '<div class="row"><span>🪑 座位</span><span>' + (seatMode() === "auto" ? "主辦安排（送出後自動排桌）" : state.selected ? "第 " + state.selected + " 桌" : "尚未選桌") + "</span></div>" +
+      '<div class="row"><span>🪑 座位</span><span>' + seat + "</span></div>" +
       '<div class="sum"><span>應繳金額</span><b>' + money(sum) + "</b></div>";
   }
 
   /* 事件 */
-  $("tgrid").addEventListener("click", function (e) {
-    var b = e.target.closest(".tbl"); if (!b || b.disabled) return;
-    var no = +b.getAttribute("data-no");
-    state.selected = state.selected === no ? null : no;
-    $("e-table").classList.remove("show");
-    renderTables();
-  });
-  $("onlyFree").addEventListener("change", renderTables);
   $("cls").addEventListener("change", function () { $("cls").classList.remove("has-error"); $("e-cls").classList.remove("show"); renderTotal(); });
-  $("name").addEventListener("input", function () { $("name").classList.remove("has-error"); $("e-name").classList.remove("show"); renderDetail(); });
+  $("name").addEventListener("input", function () { $("name").classList.remove("has-error"); $("e-name").classList.remove("show"); });
   ["phone", "email"].forEach(function (id) { $(id).addEventListener("input", function () { $(id).classList.remove("has-error"); $("e-" + id).classList.remove("show"); }); });
   ["pname1", "pname2"].forEach(function (id) { $(id).addEventListener("input", function () { $(id).classList.remove("has-error"); $("e-pname").classList.remove("show"); }); });
-  function dietOf(i) { var c = document.querySelector("input[name=diet" + i + "]:checked"); return c ? c.value : ""; }
   [0, 1, 2].forEach(function (i) {
     Array.prototype.forEach.call(document.querySelectorAll("input[name=diet" + i + "]"), function (r) {
       r.addEventListener("change", function () { $("seg" + i).classList.remove("has-error"); $(i ? "e-pname" : "e-diet0").classList.remove("show"); });
@@ -588,19 +507,14 @@ footer a{color:var(--yellow)}
     $("grow2").style.display = g >= 2 ? "" : "none";
   }
   Array.prototype.forEach.call(document.querySelectorAll("input[name=partner]"), function (r) {
-    r.addEventListener("change", function () {
-      showGuestFields();
-      if (state.selected && freeFor(state.tables[state.selected - 1]) < need()) state.selected = null;
-      renderTables();
-    });
+    r.addEventListener("change", function () { showGuestFields(); renderGroup(); renderTotal(); });
   });
   Array.prototype.forEach.call(document.querySelectorAll("input[name=seatmode]"), function (r) {
-    r.addEventListener("change", function () {
-      $("picker").classList.toggle("show", seatMode() === "pick");
-      $("e-table").classList.remove("show");
-      renderDetail(); renderTotal();
-    });
+    r.addEventListener("change", showSeatFields);
   });
+  $("tname").addEventListener("input", renderTotal);
+  $("joinBtn").addEventListener("click", function () { checkGroup(parseCode($("joinCode").value)); });
+  $("joinCode").addEventListener("change", function () { checkGroup(parseCode($("joinCode").value)); });
 
   function fieldErr(inputId, errId, bad) {
     $(errId).classList.toggle("show", bad);
@@ -612,53 +526,51 @@ footer a{color:var(--yellow)}
   $("form").addEventListener("submit", function (e) {
     e.preventDefault();
     $("alertbox").classList.remove("show");
+    var m = seatMode();
     var p = {
       name: $("name").value.trim(), phone: $("phone").value.replace(/[^\d]/g, ""), email: $("email").value.trim().toLowerCase(),
       cls: $("cls").value, guests: guests(),
       gnames: ["pname1", "pname2"].slice(0, guests()).map(function (id) { return $(id).value.trim(); }),
-      diet: [0, 1, 2].slice(0, 1 + guests()).map(dietOf), table: seatMode() === "auto" ? AUTO_SEAT : String(state.selected || ""),
-      tname: $("tname").value.trim(),
-      code: state.invite && state.invite.ok && state.invite.table === state.selected ? state.invite.code : "",
-      reserve: +$("reserve").value || 0
+      diet: [0, 1, 2].slice(0, 1 + guests()).map(dietOf),
+      mode: m, tname: m === "open" ? $("tname").value.trim() : "",
+      code: m === "join" && state.group && state.group.found ? state.group.code : ""
     };
     var ep = emailProblem(p.email);
     $("e-email").textContent = ep || "請填寫正確的 Email";
     p.pname = p.gnames.join("、");
     p.dietTxt = [p.name].concat(p.gnames).map(function (n, i) { return n + " " + p.diet[i]; }).join("／");
+    var seatBad = !m || (m === "join" && !(state.group && state.group.found && SEATS - state.group.count >= need()));
+    $("e-seat").textContent = !m ? "請選擇座位方式" : "請貼上朋友給的揪人連結或邀請碼，並確認這桌還坐得下";
     $("seg0").classList.toggle("has-error", !p.diet[0]);
     var bad = [fieldErr("name", "e-name", !p.name), fieldErr(null, "e-diet0", !p.diet[0]), fieldErr("phone", "e-phone", !/^09\d{8}$/.test(p.phone)),
       fieldErr("email", "e-email", !!ep), fieldErr("cls", "e-cls", !p.cls),
       (function () {
-        var bad = false;
+        var b = false;
         ["pname1", "pname2"].slice(0, p.guests).forEach(function (id, i) {
-          var b = !$(id).value.trim(); $(id).classList.toggle("has-error", b);
-          var bd = !dietOf(i + 1); $("seg" + (i + 1)).classList.toggle("has-error", bd);
-          bad = bad || b || bd;
+          var x = !$(id).value.trim(); $(id).classList.toggle("has-error", x);
+          var y = !dietOf(i + 1); $("seg" + (i + 1)).classList.toggle("has-error", y);
+          b = b || x || y;
         });
-        $("e-pname").classList.toggle("show", bad); return bad;
-      })(), fieldErr(null, "e-table", !p.table)];
+        $("e-pname").classList.toggle("show", b); return b;
+      })(),
+      fieldErr(null, "e-seat", seatBad)];
     if (bad.some(Boolean)) { document.querySelector(".err.show").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
 
     $("submitBtn").style.display = "none"; $("loader").classList.add("show");
 
     if (DEMO) {
       setTimeout(function () {
-        var fee = (p.cls === COACH_CLASS ? FEE_COACH : FEE_MEMBER) + FEE_PARTNER * p.guests, tn = "", code = "", reserve = 0;
-        if (p.table !== AUTO_SEAT) {
-          var T = state.demo.tables[+p.table - 1], opening = !T.used, k = 1 + p.guests; tn = T.name || p.tname;
-          if (opening) { T.reserved = p.reserve; T._code = p.reserve ? "DEMO" + T.no : ""; reserve = p.reserve; state.demo.openedCount = (state.demo.openedCount || 0) + 1; }
-          else if (p.code && T.reserved) T.reserved = Math.max(0, T.reserved - k);
-          T.name = tn; T.used += k; T.people.push({ n: mask(p.name), c: p.cls, p: p.guests }); code = T._code || "";
-          done(p, { status: "ok", id: "W0DEMO", table: +p.table, tname: tn, fee: fee, count: k, code: code, reserve: reserve });
-        } else {
-          // 跟後台一樣：挑一般空位坐得下、人最多的桌；都沒有才開空桌
-          var k2 = 1 + p.guests, best = null;
-          state.demo.tables.forEach(function (T) { var f = SEATS - T.used - (T.reserved || 0); if (T.used > 0 && f >= k2 && (!best || T.used > best.used)) best = T; });
-          if (!best) state.demo.tables.forEach(function (T) { if (!best && !T.used && !T.reserved) best = T; });
-          if (best) { best.used += k2; best.people.push({ n: mask(p.name), c: p.cls, p: p.guests, a: true }); }
-          else state.demo.autoCount += k2;
-          done(p, { status: "ok", id: "W0DEMO", auto: true, table: best ? best.no : AUTO_SEAT, tname: best ? best.name : "", fee: fee, count: k2, code: "", reserve: 0 });
-        }
+        var fee = (p.cls === COACH_CLASS ? FEE_COACH : FEE_MEMBER) + FEE_PARTNER * p.guests, k = 1 + p.guests;
+        var id = "W" + ("00" + (++demoN)).slice(-3), res;
+        if (m === "open") {
+          var code = "DEMO" + demoN; demoGroups[code] = { name: p.tname || p.name + " 的桌", count: k };
+          res = { status: "ok", id: id, mode: m, table: PENDING, tname: demoGroups[code].name, gcount: k, code: code, fee: fee };
+        } else if (m === "join") {
+          var g = demoGroups[p.code]; g.count += k;
+          var formed = g.count === SEATS;
+          res = { status: "ok", id: id, mode: m, table: formed ? 1 : PENDING, tname: g.name, gcount: g.count, code: p.code, fee: fee, formed: formed };
+        } else res = { status: "ok", id: id, mode: m, table: "主辦安排", tname: "", gcount: 0, code: "", fee: fee };
+        done(p, res);
       }, 600);
       return;
     }
@@ -667,8 +579,8 @@ footer a{color:var(--yellow)}
       .then(function (res) {
         if (res.status === "ok") { done(p, res); return; }
         $("loader").classList.remove("show"); $("submitBtn").style.display = "";
-        if (res.tables) { state.selected = null; applyTables(res.tables); }
-        showAlert("<b>" + esc(res.message || "送出失敗，請再試一次。") + "</b>" + (res.status === "table_full" ? "<br />座位圖已更新，請重新選一桌。" : ""));
+        if (res.group && state.group) { state.group.count = res.group.count; renderGroup(); }
+        showAlert("<b>" + esc(res.message || "送出失敗，請再試一次。") + "</b>");
       })
       .catch(function () {
         $("loader").classList.remove("show"); $("submitBtn").style.display = "";
@@ -679,29 +591,32 @@ footer a{color:var(--yellow)}
   function done(p, res) {
     $("loader").classList.remove("show");
     $("formArea").style.display = "none";
-    var tableTxt = res.table === AUTO_SEAT ? "主辦安排"
-      : (res.auto ? "暫定" : "") + "第 " + res.table + " 桌" + (res.tname ? "「" + esc(res.tname) + "」" : "") + (res.auto ? "<br /><small>主辦安排，主辦可能調整</small>" : "");
+    var pending = res.table === PENDING;
+    var seat = typeof res.table === "number" || /^\d+$/.test(String(res.table))
+      ? "第 " + res.table + " 桌" + (res.tname ? "「" + esc(res.tname) + "」" : "") + (res.formed ? "<br /><small>湊滿 10 人，成桌了！🎉</small>" : "")
+      : pending ? "湊桌中「" + esc(res.tname) + "」<br /><small>目前 " + res.gcount + "/" + SEATS + " 人，滿 10 人成桌</small>"
+      : "主辦安排<br /><small>12/10 截止後排桌，會寄最終座位通知</small>";
     $("ticket").innerHTML =
       (res.id ? '<div class="tr"><span>報名編號</span><b>' + esc(res.id) + "</b></div>" : "") +
       '<div class="tr"><span>姓名</span><b>' + esc(p.name) + (p.guests ? "＋" + esc(p.pname) : "") + "</b></div>" +
       '<div class="tr"><span>班級</span><b>' + esc(p.cls) + "</b></div>" +
       '<div class="tr"><span>飲食</span><b>' + esc(p.dietTxt) + "</b></div>" +
-      '<div class="tr"><span>座位</span><b>' + tableTxt + "</b></div>" +
+      '<div class="tr"><span>座位</span><b>' + seat + "</b></div>" +
       '<div class="tr"><span>應繳金額</span><b class="big">' + money(res.fee) + "</b></div>" +
       (res.fee > 0 ? '<div class="tr"><span>繳費方式</span><b>匯款</b></div>' : "");
     $("bankBox").style.display = res.fee > 0 ? "" : "none";
-    $("mailNote").textContent = "確認信已寄到 " + p.email + "（含桌號、金額" + (res.fee > 0 ? "與匯款資訊" : "") + "），沒收到請看一下垃圾信件匣。";
+    $("mailNote").textContent = "確認信已寄到 " + p.email + "，沒收到請看一下垃圾信件匣。";
     var share = $("share");
-    if (res.table === AUTO_SEAT || res.auto) { share.style.display = "none"; }
-    else {
+    if (pending && res.code) {
       share.style.display = "";
-      var url = location.origin + location.pathname + "?table=" + res.table + (res.code ? "&k=" + res.code : "") + "#register";
+      var url = location.origin + location.pathname + "?k=" + res.code + "#register";
       $("shareUrl").value = url;
-      $("shareTable").textContent = "第 " + res.table + " 桌";
-      $("shareRes").textContent = res.reserve > 0 ? "你幫朋友保留了 " + res.reserve + " 個位子，保留到 " + untilTxt + "，之後沒坐滿的位子會開放給所有人。" : "";
-      var msg = "12/26 NID 尾牙，來坐我這桌！第 " + res.table + " 桌" + (res.tname ? "「" + res.tname + "」" : "") + "，點連結報名就會幫你選好座位" + (res.code ? "（位子幫你留到 " + untilTxt + "）" : "") + " 👉 " + url;
+      $("shareName").textContent = "「" + res.tname + "」";
+      $("shareCode").textContent = res.code;
+      $("shareCount").textContent = "目前 " + res.gcount + "/" + SEATS + " 人，還差 " + (SEATS - res.gcount) + " 人。湊滿 10 人就成桌，系統會寄「成桌通知」給這桌每個人。";
+      var msg = "12/26 NID 尾牙，一起坐！我開了一桌「" + res.tname + "」，目前 " + res.gcount + "/10 人，點連結報名就會加入 👉 " + url;
       $("lineShare").href = "https://line.me/R/msg/text/?" + encodeURIComponent(msg);
-    }
+    } else share.style.display = "none";
     $("success").classList.add("show");
     $("register").scrollIntoView({ behavior: "smooth" });
   }
@@ -715,23 +630,24 @@ footer a{color:var(--yellow)}
 
   $("again").addEventListener("click", function (e) {
     e.preventDefault();
-    $("form").reset(); $("tname").value = "";
-    showGuestFields(); $("picker").classList.add("show");
+    $("form").reset(); $("tname").value = ""; $("joinCode").value = "";
+    state.group = null; renderGroup();
+    showGuestFields(); showSeatFields();
     $("invite").classList.remove("show");
-    state.selected = null; state.invite = null;
     $("success").classList.remove("show"); $("formArea").style.display = "";
     $("submitBtn").style.display = "";
-    $("tgrid").innerHTML = '<div class="loading-t">座位載入中…</div>';
-    loadTables();
     $("register").scrollIntoView({ behavior: "smooth" });
   });
 
-  /* 揪人連結 ?table=N */
-  var m = location.search.match(/[?&]table=(\d+)/);
-  if (m && +m[1] >= 1 && +m[1] <= TABLE_COUNT) {
-    state.inviteTable = +m[1];
-    var km = location.search.match(/[?&]k=([A-Za-z0-9]+)/);
-    if (km) state.invite = { table: +m[1], code: km[1].toUpperCase(), ok: false };
+  /* 揪人連結 ?k=邀請碼 */
+  var km = location.search.match(/[?&]k=([A-Za-z0-9]+)/);
+  if (km) {
+    var code0 = km[1].toUpperCase();
+    document.querySelector("input[name=seatmode][value=join]").checked = true;
+    $("joinCode").value = code0;
+    $("invite").innerHTML = "🎉 朋友揪你一起坐！已經幫你選好「加入朋友的桌」，填完資料送出就好。";
+    $("invite").classList.add("show");
+    checkGroup(code0);
   }
 
   if (DEMO) { var b = document.createElement("div"); b.className = "demo"; b.textContent = "預覽模式（假資料）"; document.body.appendChild(b); }
@@ -740,8 +656,8 @@ footer a{color:var(--yellow)}
     $("form").style.display = "none";
   }
   showGuestFields();
+  showSeatFields();
   renderTotal();
-  loadTables();
 })();
 </script>
 </body>
