@@ -101,6 +101,17 @@ input:focus,select:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .pick input:focus-visible + .box{outline:3px solid var(--yellow);outline-offset:2px}
 .pick .tick{position:absolute;right:12px;top:10px;font-weight:900;opacity:0}
 .pick input:checked ~ .tick{opacity:1}
+.seg{display:inline-flex;border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;flex:none}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:10px 16px;font-weight:900;font-size:15px;background:#fff;line-height:1.4}
+.seg label + label span{border-left:2.5px solid var(--ink)}
+.seg input:checked + span{background:var(--yellow)}
+.seg input:focus-visible + span{outline:3px solid var(--yellow);outline-offset:-3px}
+.seg.has-error{border-color:var(--red)}
+.grow{display:flex;gap:10px;align-items:center;margin-top:10px}
+.grow:first-of-type{margin-top:0}
+.grow input[type=text]{flex:1;min-width:0}
 .sub-field{margin:14px 0 0;display:none}
 .sub-field.show{display:block}
 
@@ -259,6 +270,12 @@ footer a{color:var(--yellow)}
           </div>
 
           <div class="field">
+            <span class="lbl">本人飲食 <span class="req">*</span></span>
+            <div class="seg" id="seg0"><label><input type="radio" name="diet0" value="葷" /><span>🍖 葷食</span></label><label><input type="radio" name="diet0" value="素" /><span>🥬 素食</span></label></div>
+            <p class="err" id="e-diet0">請選擇葷食或素食</p>
+          </div>
+
+          <div class="field">
             <label class="lbl" for="phone">手機 <span class="req">*</span></label>
             <input type="tel" id="phone" maxlength="12" autocomplete="tel" inputmode="numeric" placeholder="0912345678" />
             <p class="err" id="e-phone">請填寫正確的手機號碼（09 開頭共 10 碼）</p>
@@ -284,10 +301,12 @@ footer a{color:var(--yellow)}
               <label class="pick"><input type="radio" name="partner" value="2" /><span class="box"><span class="pt">攜伴 2 位</span><span class="pd">共 3 人｜+$3,000</span></span><span class="tick">✓</span></label>
             </div>
             <div class="sub-field" id="pnameField">
-              <label class="lbl" for="pname1">攜伴姓名 <span class="req">*</span></label>
-              <input type="text" id="pname1" maxlength="30" placeholder="第 1 位攜伴" />
-              <input type="text" id="pname2" maxlength="30" placeholder="第 2 位攜伴" style="margin-top:10px" />
-              <p class="err" id="e-pname">請填寫每一位攜伴的姓名</p>
+              <label class="lbl" for="pname1">攜伴姓名與飲食 <span class="req">*</span></label>
+              <div class="grow" id="grow1"><input type="text" id="pname1" maxlength="30" placeholder="第 1 位攜伴" />
+                <div class="seg" id="seg1"><label><input type="radio" name="diet1" value="葷" /><span>葷</span></label><label><input type="radio" name="diet1" value="素" /><span>素</span></label></div></div>
+              <div class="grow" id="grow2"><input type="text" id="pname2" maxlength="30" placeholder="第 2 位攜伴" />
+                <div class="seg" id="seg2"><label><input type="radio" name="diet2" value="葷" /><span>葷</span></label><label><input type="radio" name="diet2" value="素" /><span>素</span></label></div></div>
+              <p class="err" id="e-pname">請填寫每一位攜伴的姓名，並選擇葷／素</p>
             </div>
           </div>
 
@@ -555,10 +574,16 @@ footer a{color:var(--yellow)}
   $("name").addEventListener("input", function () { $("name").classList.remove("has-error"); $("e-name").classList.remove("show"); renderDetail(); });
   ["phone", "email"].forEach(function (id) { $(id).addEventListener("input", function () { $(id).classList.remove("has-error"); $("e-" + id).classList.remove("show"); }); });
   ["pname1", "pname2"].forEach(function (id) { $(id).addEventListener("input", function () { $(id).classList.remove("has-error"); $("e-pname").classList.remove("show"); }); });
+  function dietOf(i) { var c = document.querySelector("input[name=diet" + i + "]:checked"); return c ? c.value : ""; }
+  [0, 1, 2].forEach(function (i) {
+    Array.prototype.forEach.call(document.querySelectorAll("input[name=diet" + i + "]"), function (r) {
+      r.addEventListener("change", function () { $("seg" + i).classList.remove("has-error"); $(i ? "e-pname" : "e-diet0").classList.remove("show"); });
+    });
+  });
   function showGuestFields() {
     var g = guests();
     $("pnameField").classList.toggle("show", g > 0);
-    $("pname2").style.display = g >= 2 ? "" : "none";
+    $("grow2").style.display = g >= 2 ? "" : "none";
   }
   Array.prototype.forEach.call(document.querySelectorAll("input[name=partner]"), function (r) {
     r.addEventListener("change", function () {
@@ -588,7 +613,8 @@ footer a{color:var(--yellow)}
     var p = {
       name: $("name").value.trim(), phone: $("phone").value.replace(/[^\d]/g, ""), email: $("email").value.trim().toLowerCase(),
       cls: $("cls").value, guests: guests(),
-      gnames: ["pname1", "pname2"].slice(0, guests()).map(function (id) { return $(id).value.trim(); }), table: seatMode() === "auto" ? AUTO_SEAT : String(state.selected || ""),
+      gnames: ["pname1", "pname2"].slice(0, guests()).map(function (id) { return $(id).value.trim(); }),
+      diet: [0, 1, 2].slice(0, 1 + guests()).map(dietOf), table: seatMode() === "auto" ? AUTO_SEAT : String(state.selected || ""),
       tname: $("tname").value.trim(),
       code: state.invite && state.invite.ok && state.invite.table === state.selected ? state.invite.code : "",
       reserve: +$("reserve").value || 0
@@ -596,11 +622,17 @@ footer a{color:var(--yellow)}
     var ep = emailProblem(p.email);
     $("e-email").textContent = ep || "請填寫正確的 Email";
     p.pname = p.gnames.join("、");
-    var bad = [fieldErr("name", "e-name", !p.name), fieldErr("phone", "e-phone", !/^09\d{8}$/.test(p.phone)),
+    p.dietTxt = [p.name].concat(p.gnames).map(function (n, i) { return n + " " + p.diet[i]; }).join("／");
+    $("seg0").classList.toggle("has-error", !p.diet[0]);
+    var bad = [fieldErr("name", "e-name", !p.name), fieldErr(null, "e-diet0", !p.diet[0]), fieldErr("phone", "e-phone", !/^09\d{8}$/.test(p.phone)),
       fieldErr("email", "e-email", !!ep), fieldErr("cls", "e-cls", !p.cls),
       (function () {
         var bad = false;
-        ["pname1", "pname2"].slice(0, p.guests).forEach(function (id) { var b = !$(id).value.trim(); $(id).classList.toggle("has-error", b); bad = bad || b; });
+        ["pname1", "pname2"].slice(0, p.guests).forEach(function (id, i) {
+          var b = !$(id).value.trim(); $(id).classList.toggle("has-error", b);
+          var bd = !dietOf(i + 1); $("seg" + (i + 1)).classList.toggle("has-error", bd);
+          bad = bad || b || bd;
+        });
         $("e-pname").classList.toggle("show", bad); return bad;
       })(), fieldErr(null, "e-table", !p.table)];
     if (bad.some(Boolean)) { document.querySelector(".err.show").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
@@ -641,6 +673,7 @@ footer a{color:var(--yellow)}
     $("ticket").innerHTML =
       '<div class="tr"><span>姓名</span><b>' + esc(p.name) + (p.guests ? "＋" + esc(p.pname) : "") + "</b></div>" +
       '<div class="tr"><span>班級</span><b>' + esc(p.cls) + "</b></div>" +
+      '<div class="tr"><span>飲食</span><b>' + esc(p.dietTxt) + "</b></div>" +
       '<div class="tr"><span>座位</span><b>' + tableTxt + "</b></div>" +
       '<div class="tr"><span>應繳金額</span><b class="big">' + money(res.fee) + "</b></div>" +
       (res.fee > 0 ? '<div class="tr"><span>繳費方式</span><b>匯款</b></div>' : "");
