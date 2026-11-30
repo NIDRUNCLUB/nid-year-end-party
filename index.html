@@ -68,7 +68,19 @@ img{max-width:100%;display:block}
 .success .bank{margin:0 auto 20px}
 .fact .s{font-size:13px;margin:0;color:var(--ink3)}
 .intro p{font-size:17px;margin:0 0 14px}
-.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.prizes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.prize{background:var(--ink);color:var(--cream);border-radius:20px;padding:20px 18px}
+.prize .ic{font-size:34px;line-height:1}
+.prize b{display:block;font-size:19px;margin:10px 0 4px;color:var(--yellow)}
+.prize p{margin:0;font-size:14px;color:var(--mute-d)}
+.sponsors{margin:14px 0 0;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:16px 20px}
+.sponsors b{display:block;margin:0 0 8px}
+.sponsors .tags{display:flex;flex-wrap:wrap;gap:8px}
+.sponsors .tags span{background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px}
+.merch-img{margin:16px 0 0;background:#fff;border:3px solid var(--ink);border-radius:20px;overflow:hidden}
+.merch-img img{width:100%;height:auto}
+.merch-note{margin:12px 0 0;font-size:16px;font-weight:700}
 .perk{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:20px 18px}
 .perk .ic{font-size:34px;line-height:1}
 .perk b{display:block;font-size:18px;margin:10px 0 4px}
@@ -203,7 +215,7 @@ footer a{color:var(--yellow)}
 .demo{position:fixed;left:12px;bottom:12px;z-index:99;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px}
 
 @media (max-width:820px){
-  .perks{grid-template-columns:1fr 1fr}
+  .perks,.prizes{grid-template-columns:1fr}
   .facts-grid,.fees,.seat-how{grid-template-columns:1fr}
   .fees{gap:12px}
   .fee{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px}
@@ -266,8 +278,33 @@ footer a{color:var(--yellow)}
       <div class="perk"><div class="ic">🎁</div><b>參加好禮</b><p>人人有獎，絕不空手而歸</p></div>
       <div class="perk"><div class="ic">💰</div><b>100 元現金獎</b></div>
       <div class="perk"><div class="ic">🎲</div><b>押注教練遊戲獎</b></div>
-      <div class="perk merch"><div class="ic">👕</div><b>10 週年限定周邊</b><p>當天現場加賣限定服飾</p></div>
     </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <p class="sec-eyebrow">LUCKY DRAW</p>
+    <h2 class="sec-title">🎟️ 抽獎好禮</h2>
+    <div class="prizes">
+      <div class="prize"><div class="ic">⌚</div><b>Garmin 手錶</b></div>
+      <div class="prize"><div class="ic">👟</div><b>adidas 跑鞋</b></div>
+      <div class="prize"><div class="ic">👕</div><b>10 週年限定商品</b><p>每款各抽 5 件</p></div>
+    </div>
+    <div class="sponsors">
+      <b>🤝 廠商贊助獎項</b>
+      <div class="tags"><span>Jetlit</span><span>Spococo</span><span>明易足體養身</span><span>脈衝星</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <p class="sec-eyebrow">10TH ANNIVERSARY</p>
+    <h2 class="sec-title">👕 10 週年限定商品</h2>
+    <p class="merch-note">當天限定！10 週年商品只在尾牙現場販售。</p>
+    <div class="merch-img"><a href="merch.jpg" target="_blank" rel="noopener"><img src="merch.jpg" alt="NID RUN CLUB 10 週年限定商品：短袖 T 恤兩款、長袖兩款、背心兩款" loading="lazy" /></a></div>
+    <p class="hint" style="margin:8px 0 0;font-size:13px;color:var(--mute-l)">點圖片可放大</p>
   </div>
 </section>
 
@@ -464,7 +501,7 @@ footer a{color:var(--yellow)}
 
   /* ═══ 設定（要跟 Code.gs 一致）═══ */
   var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypoZM-w1l9oeMdo1AC9MkNxppXk5pHuxoUWfF3CFxqJ_b9ZgjCrbwaRx2xi76b-fZWig/exec";          // Apps Script /exec 網址；留空＝本機預覽用的假資料
-  var OPEN_AT = new Date("2026-12-01T00:00:00+08:00");    // 報名開始
+  var OPEN_AT = new Date("2026-11-30T00:00:00+08:00");    // 報名開始（11/30 起先開放內部測試；正式公告 12/1）
   var CLOSE_AT = new Date("2026-12-11T23:59:59+08:00");   // 報名截止
   var SEATS = 10;                                          // 一桌幾人
   var FEE_MEMBER = 1000, FEE_PARTNER = 1500, FEE_COACH = 0;
