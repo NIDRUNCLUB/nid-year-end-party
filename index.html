@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NID 2026 尾牙報名</title>
-<meta name="description" content="NID 十週年尾牙｜十年一起跑過的路，今晚一起慶祝。2026/12/26（六）18:00 入場、18:30 開始，晶宴會館－民權館。報名期間 12/1～12/11。" />
+<meta name="description" content="NID 2026 尾牙｜辛苦了一整年，誠摯邀請大家一起來相聚。2026/12/26（六）18:00 入場、18:30 開始，晶宴會館－民權館。報名期間 12/1～12/11。" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -93,7 +93,8 @@ img{max-width:100%;display:block}
 .notice li{margin:0 0 6px}
 .samefee{margin:12px 0 0;font-size:15px;color:var(--mute-l)}
 .seat-title{margin:26px 0 0;font-weight:900;font-size:18px}
-.units{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:560px){.units{grid-template-columns:1fr}}
 .zone-note{background:var(--cream);border:2.5px solid var(--ink);border-radius:14px;padding:12px 16px;font-size:15px}
 .seat-how{margin:22px 0 0;background:var(--ink);color:var(--cream);border-radius:20px;padding:22px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .seat-how .n{font-family:var(--disp);font-size:30px;color:var(--yellow);line-height:1}
@@ -175,6 +176,8 @@ input:focus,select:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .groupbox.show{display:block}
 .groupbox.bad{background:#FDE7E4;border-color:var(--red)}
 #joinBtn{flex:none}
+#guestRows .grow{margin-top:10px}
+#guestRows .grow:first-child{margin-top:0}
 .loading-t{text-align:center;padding:30px;color:var(--mute-l);font-weight:700}
 
 /* TOTAL */
@@ -252,7 +255,7 @@ footer a{color:var(--yellow)}
 .badge{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink);font-size:30px;line-height:1;box-shadow:4px 4px 0 var(--ink)}
 .band-dark .badge{border-color:var(--yellow);box-shadow:none;background:#2C221B}
 
-.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:center}
+.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center}
 .perk{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:28px 20px 26px;display:flex;flex-direction:column;align-items:center}
 .perk b{display:block;font-size:20px;margin:16px 0 4px}
 .perk p{margin:0;font-size:14px;color:var(--mute-l)}
@@ -272,7 +275,7 @@ footer a{color:var(--yellow)}
 .merch-img img{width:100%;height:auto;display:block}
 .cap{margin:16px 0 0;font-size:13px;color:var(--mute-l)}
 
-.fees{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fees{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:720px;margin:0 auto}
 .fees .fee{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:26px 18px 22px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .fees .fee .fk{font-weight:900;font-size:17px;margin:14px 0 0}
 .fees .fee .fv{font-family:var(--disp);font-size:46px;line-height:1.1;margin:4px 0 0;color:var(--ink)}
@@ -295,6 +298,29 @@ footer a{color:var(--yellow)}
 .step b{display:block;font-size:18px;margin:6px 0 4px}
 .step p{margin:0;font-size:14px;color:var(--ink3)}
 
+.band-yellow{background:var(--yellow)}
+.band-yellow .kicker{color:var(--ink)}
+.band-yellow .h-sec::after{background:var(--ink)}
+.plan-lead{font-size:17px;max-width:680px;margin:0 auto 30px;line-height:1.9}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+.fstep{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:26px 16px 18px;position:relative;text-align:center}
+.fstep.done{background:var(--ink);color:var(--cream)}
+.fstep.done p{color:var(--mute-d)}
+.fstep .num{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;font-family:var(--disp);font-size:20px;display:flex;align-items:center;justify-content:center;border:3px solid var(--ink)}
+.fstep b{display:block;font-size:18px;margin:6px 0 6px}
+.fstep p{margin:0;font-size:14px;line-height:1.7;color:var(--ink3)}
+.fstep em,.plan-rules em{font-style:normal;font-weight:900;white-space:nowrap}
+.farrow{align-self:center;font-family:var(--disp);font-size:28px;color:var(--ink)}
+.plan-rules{margin:26px auto 0;max-width:820px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:20px 24px;box-shadow:6px 6px 0 var(--ink)}
+.plan-rules h3{margin:0 0 10px;font-size:18px}
+.plan-rules ul{margin:0;padding-left:20px}
+.plan-rules li{margin:0 0 8px;font-size:15px;line-height:1.75}
+@media (max-width:820px){
+  .flow{grid-template-columns:1fr;gap:24px}
+  .farrow{display:none}
+  .fstep{text-align:left;padding:22px 18px 16px 18px}
+  .fstep .num{left:18px;transform:none}
+}
 #register{padding-top:76px !important}
 #payment{padding:20px 0 76px !important}
 #payment .wrap{display:flex;flex-direction:column;align-items:center}
@@ -338,9 +364,9 @@ footer a{color:var(--yellow)}
   </svg>
   <div class="wrap">
     <div class="logo-sticker"><img src="data:image/png;base64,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" alt="NID RUN CLUB" /></div>
-    <p class="eyebrow">NID RUN CLUB · 10TH ANNIVERSARY</p>
+    <p class="eyebrow">NID RUN CLUB · YEAR-END PARTY</p>
     <h1>2026 <em>尾牙</em></h1>
-    <h2><span class="nb">十年一起跑過的路，</span><span class="nb">今晚一起慶祝</span></h2>
+    <h2><span class="nb">辛苦了一整年，</span><span class="nb">誠摯邀請大家一起來相聚</span></h2>
     <a class="cta" href="#register">立即報名 →</a>
     <p class="deadline">報名期間｜<b>12/1（二）～ 12/11（五）24:00</b></p>
   </div>
@@ -356,10 +382,10 @@ footer a{color:var(--yellow)}
 
 <section class="sec intro-sec">
   <div class="wrap narrow center">
-    <p class="kicker">10 YEARS TOGETHER</p>
+    <p class="kicker">YEAR-END PARTY</p>
     <h2 class="h-sec">年度最期待的尾牙來啦！</h2>
-    <p class="quote">「十年一起跑過的路，<br class="m-br" />今晚一起慶祝」</p>
-    <p class="lead">NID 今年邁入第十個年頭。這一路我們一起經歷了許多賽事，一同淋雨、流汗、頂著豔陽與寒風，NID 因為有你們才變得更有意義。🙏🏻</p>
+    <p class="quote">NID 即將邁向第十年，<br class="m-br" />邀請大家一起共襄盛舉！</p>
+    <p class="lead">這一路我們一起經歷了許多賽事，一同淋雨、流汗、頂著豔陽與寒風，NID 因為有你們才變得更有意義。🙏🏻</p>
     <p class="lead">一年一次的相聚時刻，希望這個夜晚能讓大家放慢腳步：<b>好好吃一頓、好好聊聊天、好好笑在一起。</b></p>
     <p class="lead">無論你是剛加入的新朋友，或是一路相伴的老夥伴，這晚都想和你一起分享溫度、分享喜悅、分享彼此今年的故事。🌟</p>
   </div>
@@ -370,9 +396,10 @@ footer a{color:var(--yellow)}
     <p class="kicker">SURPRISES</p>
     <h2 class="h-sec">來參加就有</h2>
     <div class="perks">
-      <div class="perk"><span class="badge">🎁</span><b>參加好禮</b><p>人人有獎，絕不空手而歸</p></div>
-      <div class="perk"><span class="badge">💰</span><b>100 元現金獎</b></div>
-      <div class="perk"><span class="badge">🎲</span><b>押注教練遊戲獎</b></div>
+      <div class="perk"><span class="badge">🎁</span><b>參加好禮</b><p>專屬特別按摩球</p></div>
+      <div class="perk"><span class="badge">💰</span><b>100 元現金獎</b><p>去年現金獎總額一萬六千多元</p></div>
+      <div class="perk"><span class="badge">🎲</span><b>押注教練遊戲獎</b><p>抽 adidas 跑鞋</p></div>
+      <div class="perk"><span class="badge">🏅</span><b>四期好禮</b><p>連續四期報名 NID 不間斷，頒發四期禮品</p></div>
     </div>
   </div>
 </section>
@@ -384,7 +411,7 @@ footer a{color:var(--yellow)}
     <div class="prizes">
       <div class="prize big"><span class="badge">⌚</span><b>Garmin 手錶</b><p>大獎</p></div>
       <div class="prize big"><span class="badge">👟</span><b>adidas 跑鞋</b><p>大獎</p></div>
-      <div class="prize"><span class="badge">👕</span><b>10 週年限定商品</b><p>每款各抽 5 件</p></div>
+      <div class="prize"><span class="badge">👕</span><b>10 週年限定商品</b></div>
     </div>
     <div class="sponsors">
       <p class="sp-label">廠商贊助獎項</p>
@@ -410,9 +437,8 @@ footer a{color:var(--yellow)}
       <h2 class="h-sec">活動費用與報名須知</h2>
     </div>
     <div class="fees">
-      <div class="fee"><span class="badge">🏃</span><p class="fk">NID 學員</p><p class="fv">$1,000</p><p class="fs">NID Base+、NID 好夥伴同價</p></div>
-      <div class="fee"><span class="badge">👥</span><p class="fk">攜伴（每位）</p><p class="fv">$1,500</p><p class="fs">每人最多攜伴 2 位</p></div>
-      <div class="fee"><span class="badge">🤝</span><p class="fk">NID 合作廠商</p><p class="fv sm">本人免費</p><p class="fs">攜伴每位 $1,500</p></div>
+      <div class="fee"><span class="badge">🏃</span><p class="fk">NID 學員</p><p class="fv">$1,000</p><p class="fs">NID Base+ 同價</p></div>
+      <div class="fee"><span class="badge">👥</span><p class="fk">攜伴（每位）</p><p class="fv">$1,500</p><p class="fs">歡迎攜伴同歡</p></div>
     </div>
     <div class="info-grid">
       <div class="info"><p class="ik">報名期間</p><p class="iv">12/1（二）～ 12/11（五）24:00</p></div>
@@ -420,13 +446,34 @@ footer a{color:var(--yellow)}
       <div class="info"><p class="ik">退費</p><p class="iv">報名截止後恕不退費</p></div>
       <div class="info"><p class="ik">提醒</p><p class="iv">尾牙需提前統計人數、安排桌數，請確認會出席再報名 🙏🏻</p></div>
     </div>
-    <div class="steps-wrap">
-      <p class="steps-title">🪑 NID Run Club 學員：揪同學一起坐</p>
-      <div class="steps">
-        <div class="step"><span class="num">1</span><b>開一桌</b><p>座位選「湊 10 人開一桌」，取個桌名</p></div>
-        <div class="step"><span class="num">2</span><b>揪人</b><p>把「揪人連結」丟到 LINE，朋友點開就加入你這桌</p></div>
-        <div class="step"><span class="num">3</span><b>湊滿 10 人</b><p>滿 10 人（含攜伴）就成桌；沒湊滿的，12/11 截止後由主辦補滿</p></div>
-      </div>
+  </div>
+</section>
+
+<section class="sec band-yellow" id="tableplan">
+  <div class="wrap">
+    <div class="center">
+      <p class="kicker">NEW THIS YEAR</p>
+      <h2 class="h-sec">今年特別企劃｜揪團組桌</h2>
+      <p class="plan-lead">今年第一次推出！NID Run Club 學員可以自己<b>開一桌、揪同學</b>，湊滿 10 人就成桌，跟最熟的跑友坐在一起。</p>
+    </div>
+    <div class="flow">
+      <div class="fstep"><span class="num">1</span><b>開一桌</b><p>報名時「座位」選<br /><em>🙋 湊 10 人開一桌</em>，取個桌名（選填）</p></div>
+      <div class="farrow" aria-hidden="true">→</div>
+      <div class="fstep"><span class="num">2</span><b>分享揪人連結</b><p>報名完成會拿到專屬連結與 6 碼邀請碼（確認信也有），丟到 LINE 給同學</p></div>
+      <div class="farrow" aria-hidden="true">→</div>
+      <div class="fstep"><span class="num">3</span><b>朋友加入</b><p>朋友點連結報名，座位自動選好<br /><em>🤝 加入朋友的桌</em>；也可以手動輸入邀請碼</p></div>
+      <div class="farrow" aria-hidden="true">→</div>
+      <div class="fstep done"><span class="num">4</span><b>湊滿 10 人成桌</b><p>一滿 10 人立刻成桌，系統給桌號，寄「成桌通知」給整桌</p></div>
+    </div>
+    <div class="plan-rules">
+      <h3>📋 規則說明</h3>
+      <ul>
+        <li><b>一桌 10 人，攜伴也算人數。</b>人數滿了就無法再加入，可以自己開一桌，或選主辦安排。</li>
+        <li><b>12/11 截止時還沒湊滿？</b>主辦會用選「主辦安排」的學員幫你們補滿，同一組的人一定坐在一起。</li>
+        <li><b>不想自己找人？</b>座位選 <em>🎲 主辦安排</em>，截止後由我們幫你排桌。</li>
+        <li><b>座位怎麼通知？</b>12/11 截止後統一寄「最終座位通知」，告訴每個人桌號。</li>
+        <li>NID Base+、NID 好夥伴另有專屬座位區，由主辦安排。</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -449,8 +496,7 @@ footer a{color:var(--yellow)}
             <div class="units">
               <label class="pick"><input type="radio" name="unit" value="runclub" /><span class="box"><span class="pt">🏃 NID Run Club</span><span class="pd">各班學員、教練</span></span><span class="tick">✓</span></label>
               <label class="pick"><input type="radio" name="unit" value="baseplus" /><span class="box"><span class="pt">💪 NID Base+</span><span class="pd">Base+ 學員</span></span><span class="tick">✓</span></label>
-              <label class="pick"><input type="radio" name="unit" value="vendor" /><span class="box"><span class="pt">🤝 NID 合作廠商</span><span class="pd">需填寫廠商名稱</span></span><span class="tick">✓</span></label>
-              <label class="pick"><input type="radio" name="unit" value="partner" /><span class="box"><span class="pt">💛 NID 好夥伴</span><span class="pd">一路支持 NID 的朋友</span></span><span class="tick">✓</span></label>
+              <label class="pick"><input type="radio" name="unit" value="partner" /><span class="box"><span class="pt">💛 NID 好夥伴</span><span class="pd">合作廠商・需填寫廠商名稱</span></span><span class="tick">✓</span></label>
             </div>
             <p class="err" id="e-unit">請先選擇身分／單位</p>
           </div>
@@ -459,6 +505,7 @@ footer a{color:var(--yellow)}
           <div class="field" id="orgField" style="display:none">
             <label class="lbl" for="org">廠商名稱 <span class="req">*</span></label>
             <input type="text" id="org" maxlength="40" placeholder="公司或品牌名稱" />
+            <p class="hint">🎁 期望能提供贊助獎品，讓尾牙抽獎更豐富，感謝支持！</p>
             <p class="err" id="e-org">請填寫廠商名稱</p>
           </div>
 
@@ -493,18 +540,11 @@ footer a{color:var(--yellow)}
           </div>
 
           <div class="field">
-            <span class="lbl">攜伴人數 <span class="req">*</span></span>
-            <div class="pickgrid three">
-              <label class="pick"><input type="radio" name="partner" value="0" checked /><span class="box"><span class="pt">不攜伴</span><span class="pd">共 1 人</span></span><span class="tick">✓</span></label>
-              <label class="pick"><input type="radio" name="partner" value="1" /><span class="box"><span class="pt">攜伴 1 位</span><span class="pd">共 2 人｜+$1,500</span></span><span class="tick">✓</span></label>
-              <label class="pick"><input type="radio" name="partner" value="2" /><span class="box"><span class="pt">攜伴 2 位</span><span class="pd">共 3 人｜+$3,000</span></span><span class="tick">✓</span></label>
-            </div>
+            <label class="lbl" for="guestN">攜伴人數 <span class="req">*</span></label>
+            <select id="guestN"><option value="0">不攜伴</option></select>
             <div class="sub-field" id="pnameField">
-              <label class="lbl" for="pname1">攜伴姓名與飲食 <span class="req">*</span></label>
-              <div class="grow" id="grow1"><input type="text" id="pname1" maxlength="30" placeholder="第 1 位攜伴" />
-                <div class="seg" id="seg1"><label><input type="radio" name="diet1" value="葷" /><span>葷</span></label><label><input type="radio" name="diet1" value="素" /><span>素</span></label></div></div>
-              <div class="grow" id="grow2"><input type="text" id="pname2" maxlength="30" placeholder="第 2 位攜伴" />
-                <div class="seg" id="seg2"><label><input type="radio" name="diet2" value="葷" /><span>葷</span></label><label><input type="radio" name="diet2" value="素" /><span>素</span></label></div></div>
+              <span class="lbl">攜伴姓名與飲食 <span class="req">*</span></span>
+              <div id="guestRows"></div>
               <p class="err" id="e-pname">請填寫每一位攜伴的姓名，並選擇葷／素</p>
             </div>
           </div>
@@ -599,14 +639,14 @@ footer a{color:var(--yellow)}
   var OPEN_AT = new Date("2026-11-30T00:00:00+08:00");    // 報名開始（11/30 起先開放內部測試；正式公告 12/1）
   var CLOSE_AT = new Date("2026-12-11T23:59:59+08:00");   // 報名截止
   var SEATS = 10;                                          // 一桌幾人
+  var MAX_GUESTS = 9;                                      // 攜伴不限名額（只受一桌 10 人限制）
   var FEE_MEMBER = 1000, FEE_PARTNER = 1500, FEE_COACH = 0;
   var COACH_CLASS = "NID 教練";
   var PENDING = "湊桌中";
   var UNITS = {
     runclub: { label: "NID Run Club", fee: null, icon: "🏃" },
     baseplus: { label: "NID Base+", fee: 1000, icon: "💪" },
-    vendor: { label: "NID 合作廠商", fee: 0, icon: "🤝" },
-    partner: { label: "NID 好夥伴", fee: 1000, icon: "💛" }
+    partner: { label: "NID 好夥伴", fee: 0, guestFee: 0, icon: "💛" }
   };
   var CLASSES = [
     "週一北田跑步班", "週一大同初階跑步班", "週一中正初階跑步班", "週一北田跑者養成班", "週一內湖初階跑步班",
@@ -647,7 +687,9 @@ footer a{color:var(--yellow)}
     var o = document.createElement("option"); o.value = c; o.textContent = c === COACH_CLASS ? "🙌 " + c : c; sel.appendChild(o);
   });
 
-  function guests() { return +document.querySelector("input[name=partner]:checked").value || 0; }
+  function guests() { return +$("guestN").value || 0; }
+  function guestFee() { var u = UNITS[unit()]; return u && u.guestFee !== undefined ? u.guestFee : FEE_PARTNER; }
+  for (var gi = 1; gi <= MAX_GUESTS; gi++) { var go = document.createElement("option"); go.value = gi; go.textContent = "攜伴 " + gi + " 位（共 " + (gi + 1) + " 人）"; $("guestN").appendChild(go); }
   function need() { return 1 + guests(); }
   function unit() { var c = document.querySelector("input[name=unit]:checked"); return c ? c.value : ""; }
   function baseFee() {
@@ -659,12 +701,13 @@ footer a{color:var(--yellow)}
     $("restForm").style.display = u ? "" : "none";
     $("clsField").style.display = rc ? "" : "none";
     $("seatField").style.display = rc ? "" : "none";
-    $("orgField").style.display = u === "vendor" ? "" : "none";
+    $("orgField").style.display = u === "partner" ? "" : "none";
     $("zoneField").style.display = u && !rc ? "" : "none";
     if (u && !rc) $("zoneNote").innerHTML = "🪑 " + UNITS[u].label + " 另有專屬座位區，由主辦安排；12/11 截止後寄「最終座位通知」告訴你桌號。";
     $("e-unit").classList.remove("show");
     renderTotal();
   }
+  function gIdx() { var a = []; for (var i = 1; i <= guests(); i++) a.push(i); return a; }
   function seatMode() { var c = document.querySelector("input[name=seatmode]:checked"); return c ? c.value : ""; }
   function dietOf(i) { var c = document.querySelector("input[name=diet" + i + "]:checked"); return c ? c.value : ""; }
 
@@ -717,14 +760,14 @@ footer a{color:var(--yellow)}
 
   function renderTotal() {
     var u = unit(), U = UNITS[u] || UNITS.runclub, g = guests(), coach = u === "runclub" && $("cls").value === COACH_CLASS, m = u === "runclub" ? seatMode() : "zone";
-    var self = baseFee(), sum = self + FEE_PARTNER * g;
+    var self = baseFee(), gf = guestFee(), sum = self + gf * g;
     var who = u === "runclub" ? (coach ? "🙌 NID 教練" : "🏃 NID 學員") : U.icon + " " + U.label;
     var seat = m === "open" ? "開一桌" + ($("tname").value.trim() ? "「" + esc($("tname").value.trim()) + "」" : "") + "（湊桌中）"
       : m === "join" ? (state.group && state.group.found ? "加入「" + esc(state.group.name) + "」" : "加入朋友的桌")
       : m === "auto" ? "主辦安排（截止後排桌）" : m === "zone" ? U.label + " 座位區（主辦安排）" : "尚未選擇";
     $("total").innerHTML =
       '<div class="row"><span>' + who + "</span><span>" + (self === 0 ? "免費" : money(self)) + "</span></div>" +
-      (g ? '<div class="row"><span>👥 攜伴 × ' + g + "</span><span>" + money(FEE_PARTNER * g) + "</span></div>" : "") +
+      (g && gf ? '<div class="row"><span>👥 攜伴 × ' + g + "</span><span>" + money(gf * g) + "</span></div>" : "") +
       '<div class="row"><span>🪑 座位</span><span>' + seat + "</span></div>" +
       '<div class="sum"><span>應繳金額</span><b>' + money(sum) + "</b></div>";
   }
@@ -733,20 +776,25 @@ footer a{color:var(--yellow)}
   $("cls").addEventListener("change", function () { $("cls").classList.remove("has-error"); $("e-cls").classList.remove("show"); renderTotal(); });
   $("name").addEventListener("input", function () { $("name").classList.remove("has-error"); $("e-name").classList.remove("show"); });
   ["phone", "email"].forEach(function (id) { $(id).addEventListener("input", function () { $(id).classList.remove("has-error"); $("e-" + id).classList.remove("show"); }); });
-  ["pname1", "pname2"].forEach(function (id) { $(id).addEventListener("input", function () { $(id).classList.remove("has-error"); $("e-pname").classList.remove("show"); }); });
-  [0, 1, 2].forEach(function (i) {
-    Array.prototype.forEach.call(document.querySelectorAll("input[name=diet" + i + "]"), function (r) {
-      r.addEventListener("change", function () { $("seg" + i).classList.remove("has-error"); $(i ? "e-pname" : "e-diet0").classList.remove("show"); });
-    });
+  Array.prototype.forEach.call(document.querySelectorAll("input[name=diet0]"), function (r) {
+    r.addEventListener("change", function () { $("seg0").classList.remove("has-error"); $("e-diet0").classList.remove("show"); });
   });
+  /* 攜伴欄位：依人數產生，已填的內容保留 */
   function showGuestFields() {
-    var g = guests();
+    var g = guests(), box = $("guestRows");
+    for (var i = box.children.length + 1; i <= g; i++) {
+      var row = document.createElement("div"); row.className = "grow"; row.id = "grow" + i;
+      row.innerHTML = '<input type="text" id="pname' + i + '" maxlength="30" placeholder="第 ' + i + ' 位攜伴" />' +
+        '<div class="seg" id="seg' + i + '"><label><input type="radio" name="diet' + i + '" value="葷" /><span>葷</span></label>' +
+        '<label><input type="radio" name="diet' + i + '" value="素" /><span>素</span></label></div>';
+      box.appendChild(row);
+    }
+    Array.prototype.forEach.call(box.children, function (row, idx) { row.style.display = idx < g ? "" : "none"; });
     $("pnameField").classList.toggle("show", g > 0);
-    $("grow2").style.display = g >= 2 ? "" : "none";
   }
-  Array.prototype.forEach.call(document.querySelectorAll("input[name=partner]"), function (r) {
-    r.addEventListener("change", function () { showGuestFields(); renderGroup(); renderTotal(); });
-  });
+  $("guestRows").addEventListener("input", function (e) { e.target.classList.remove("has-error"); $("e-pname").classList.remove("show"); });
+  $("guestRows").addEventListener("change", function (e) { var sg = e.target.closest(".seg"); if (sg) sg.classList.remove("has-error"); $("e-pname").classList.remove("show"); });
+  $("guestN").addEventListener("change", function () { showGuestFields(); renderGroup(); renderTotal(); });
   Array.prototype.forEach.call(document.querySelectorAll("input[name=seatmode]"), function (r) {
     r.addEventListener("change", showSeatFields);
   });
@@ -769,11 +817,11 @@ footer a{color:var(--yellow)}
     var u = unit(), rc = u === "runclub";
     var m = rc ? seatMode() : "auto";
     var p = {
-      unit: u, org: u === "vendor" ? $("org").value.trim() : "",
+      unit: u, org: u === "partner" ? $("org").value.trim() : "",
       name: $("name").value.trim(), phone: $("phone").value.replace(/[^\d]/g, ""), email: $("email").value.trim().toLowerCase(),
       cls: rc ? $("cls").value : (u ? UNITS[u].label : ""), guests: guests(),
-      gnames: ["pname1", "pname2"].slice(0, guests()).map(function (id) { return $(id).value.trim(); }),
-      diet: [0, 1, 2].slice(0, 1 + guests()).map(dietOf),
+      gnames: gIdx().map(function (i) { return $("pname" + i).value.trim(); }),
+      diet: [0].concat(gIdx()).map(dietOf),
       mode: m, tname: m === "open" ? $("tname").value.trim() : "",
       code: m === "join" && state.group && state.group.found ? state.group.code : ""
     };
@@ -782,17 +830,17 @@ footer a{color:var(--yellow)}
     p.pname = p.gnames.join("、");
     p.dietTxt = [p.name].concat(p.gnames).map(function (n, i) { return n + " " + p.diet[i]; }).join("／");
     if (!u) { $("e-unit").classList.add("show"); $("e-unit").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    if (u === "vendor") p.cls = "NID 合作廠商：" + p.org;
+    if (u === "partner") p.cls = "NID 好夥伴：" + p.org;
     var seatBad = rc && (!m || (m === "join" && !(state.group && state.group.found && SEATS - state.group.count >= need())));
     $("e-seat").textContent = !m ? "請選擇座位方式" : "請貼上朋友給的揪人連結或邀請碼，並確認這桌還坐得下";
     $("seg0").classList.toggle("has-error", !p.diet[0]);
     var bad = [fieldErr("name", "e-name", !p.name), fieldErr(null, "e-diet0", !p.diet[0]), fieldErr("phone", "e-phone", !/^09\d{8}$/.test(p.phone)),
-      fieldErr("email", "e-email", !!ep), fieldErr("cls", "e-cls", rc && !$("cls").value), fieldErr("org", "e-org", u === "vendor" && !p.org),
+      fieldErr("email", "e-email", !!ep), fieldErr("cls", "e-cls", rc && !$("cls").value), fieldErr("org", "e-org", u === "partner" && !p.org),
       (function () {
         var b = false;
-        ["pname1", "pname2"].slice(0, p.guests).forEach(function (id, i) {
-          var x = !$(id).value.trim(); $(id).classList.toggle("has-error", x);
-          var y = !dietOf(i + 1); $("seg" + (i + 1)).classList.toggle("has-error", y);
+        gIdx().forEach(function (i) {
+          var x = !$("pname" + i).value.trim(); $("pname" + i).classList.toggle("has-error", x);
+          var y = !dietOf(i); $("seg" + i).classList.toggle("has-error", y);
           b = b || x || y;
         });
         $("e-pname").classList.toggle("show", b); return b;
@@ -804,7 +852,7 @@ footer a{color:var(--yellow)}
 
     if (DEMO) {
       setTimeout(function () {
-        var fee = baseFee() + FEE_PARTNER * p.guests, k = 1 + p.guests;
+        var fee = baseFee() + guestFee() * p.guests, k = 1 + p.guests;
         var id = "W" + ("00" + (++demoN)).slice(-3), res;
         if (m === "open") {
           var code = "DEMO" + demoN; demoGroups[code] = { name: p.tname || p.name + " 的桌", count: k };
