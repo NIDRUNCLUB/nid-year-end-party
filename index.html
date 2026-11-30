@@ -93,8 +93,8 @@ img{max-width:100%;display:block}
 .notice li{margin:0 0 6px}
 .samefee{margin:12px 0 0;font-size:15px;color:var(--mute-l)}
 .seat-title{margin:26px 0 0;font-weight:900;font-size:18px}
-.units{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-@media (max-width:560px){.units{grid-template-columns:1fr}}
+.units{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (max-width:560px){.units{grid-template-columns:1fr 1fr;gap:8px}.units .pick .box{padding:12px 12px}.units .pt{font-size:16px}}
 .zone-note{background:var(--cream);border:2.5px solid var(--ink);border-radius:14px;padding:12px 16px;font-size:15px}
 .seat-how{margin:22px 0 0;background:var(--ink);color:var(--cream);border-radius:20px;padding:22px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .seat-how .n{font-family:var(--disp);font-size:30px;color:var(--yellow);line-height:1}
@@ -610,7 +610,8 @@ footer a{color:var(--yellow)}
           <div class="field">
             <span class="lbl">你的身分／單位 <span class="req">*</span></span>
             <div class="units">
-              <label class="pick"><input type="radio" name="unit" value="runclub" /><span class="box"><span class="pt">🏃 NID Run Club</span><span class="pd">各班學員、教練</span></span><span class="tick">✓</span></label>
+              <label class="pick"><input type="radio" name="unit" value="runclub" /><span class="box"><span class="pt">🏃 NID Run Club</span><span class="pd">各班學員</span></span><span class="tick">✓</span></label>
+              <label class="pick"><input type="radio" name="unit" value="coach" /><span class="box"><span class="pt">🙌 NID 教練</span><span class="pd">NID 教練團</span></span><span class="tick">✓</span></label>
               <label class="pick"><input type="radio" name="unit" value="baseplus" /><span class="box"><span class="pt">💪 NID Base+</span><span class="pd">Base+ 學員</span></span><span class="tick">✓</span></label>
               <label class="pick"><input type="radio" name="unit" value="partner" /><span class="box"><span class="pt">💛 NID 好夥伴</span><span class="pd">合作廠商・需填寫廠商名稱</span></span><span class="tick">✓</span></label>
             </div>
@@ -760,7 +761,8 @@ footer a{color:var(--yellow)}
   var COACH_CLASS = "NID 教練";
   var PENDING = "湊桌中";
   var UNITS = {
-    runclub: { label: "NID Run Club", fee: null, icon: "🏃" },
+    runclub: { label: "NID Run Club", fee: FEE_MEMBER, icon: "🏃", seat: true },
+    coach: { label: "NID 教練", fee: FEE_COACH, icon: "🙌", seat: true },
     baseplus: { label: "NID Base+", fee: 1000, icon: "💪" },
     partner: { label: "NID 好夥伴", fee: 0, guestFee: 0, icon: "💛" }
   };
@@ -772,8 +774,7 @@ footer a{color:var(--yellow)}
     "週五板橋初階跑步班", "週五內湖初階跑步班", "週五北田跑者養成班", "週五新莊跑步班",
     "週六HYROX訓練營", "週六汐止早跑班",
     "週日HYROX訓練營", "週日北田早跑班",
-    "創作者訓練班",
-    COACH_CLASS
+    "創作者訓練班"
   ];
 
   var DEMO = !SCRIPT_URL;
@@ -810,12 +811,12 @@ footer a{color:var(--yellow)}
   function unit() { var c = document.querySelector("input[name=unit]:checked"); return c ? c.value : ""; }
   function baseFee() {
     var u = UNITS[unit()]; if (!u) return FEE_MEMBER;
-    return u.fee === null ? ($("cls").value === COACH_CLASS ? FEE_COACH : FEE_MEMBER) : u.fee;
+    return u.fee;
   }
   function showUnitFields() {
-    var u = unit(), rc = u === "runclub";
+    var u = unit(), rc = !!(UNITS[u] && UNITS[u].seat);
     $("restForm").style.display = u ? "" : "none";
-    $("clsField").style.display = rc ? "" : "none";
+    $("clsField").style.display = u === "runclub" ? "" : "none";
     $("seatField").style.display = rc ? "" : "none";
     $("orgField").style.display = u === "partner" ? "" : "none";
     $("zoneField").style.display = u && !rc ? "" : "none";
@@ -875,9 +876,9 @@ footer a{color:var(--yellow)}
   }
 
   function renderTotal() {
-    var u = unit(), U = UNITS[u] || UNITS.runclub, g = guests(), coach = u === "runclub" && $("cls").value === COACH_CLASS, m = u === "runclub" ? seatMode() : "zone";
+    var u = unit(), U = UNITS[u] || UNITS.runclub, g = guests(), m = U.seat ? seatMode() : "zone";
     var self = baseFee(), gf = guestFee(), sum = self + gf * g;
-    var who = u === "runclub" ? (coach ? "🙌 NID 教練" : "🏃 NID 學員") : U.icon + " " + U.label;
+    var who = u === "runclub" ? "🏃 NID 學員" : U.icon + " " + U.label;
     var seat = m === "open" ? "開一桌" + ($("tname").value.trim() ? "「" + esc($("tname").value.trim()) + "」" : "") + "（湊桌中）"
       : m === "join" ? (state.group && state.group.found ? "加入「" + esc(state.group.name) + "」" : "加入朋友的桌")
       : m === "auto" ? "主辦安排（截止後排桌）" : m === "zone" ? U.label + " 座位區（主辦安排）" : "尚未選擇";
@@ -930,12 +931,12 @@ footer a{color:var(--yellow)}
   $("form").addEventListener("submit", function (e) {
     e.preventDefault();
     $("alertbox").classList.remove("show");
-    var u = unit(), rc = u === "runclub";
+    var u = unit(), rc = !!(UNITS[u] && UNITS[u].seat);
     var m = rc ? seatMode() : "auto";
     var p = {
       unit: u, org: u === "partner" ? $("org").value.trim() : "",
       name: $("name").value.trim(), phone: $("phone").value.replace(/[^\d]/g, ""), email: $("email").value.trim().toLowerCase(),
-      cls: rc ? $("cls").value : (u ? UNITS[u].label : ""), guests: guests(),
+      cls: u === "runclub" ? $("cls").value : (u ? UNITS[u].label : ""), guests: guests(),
       gnames: gIdx().map(function (i) { return $("pname" + i).value.trim(); }),
       diet: [0].concat(gIdx()).map(dietOf),
       mode: m, tname: m === "open" ? $("tname").value.trim() : "",
@@ -951,7 +952,7 @@ footer a{color:var(--yellow)}
     $("e-seat").textContent = !m ? "請選擇座位方式" : "請貼上朋友給的揪人連結或邀請碼，並確認這桌還坐得下";
     $("seg0").classList.toggle("has-error", !p.diet[0]);
     var bad = [fieldErr("name", "e-name", !p.name), fieldErr(null, "e-diet0", !p.diet[0]), fieldErr("phone", "e-phone", !/^09\d{8}$/.test(p.phone)),
-      fieldErr("email", "e-email", !!ep), fieldErr("cls", "e-cls", rc && !$("cls").value), fieldErr("org", "e-org", u === "partner" && !p.org),
+      fieldErr("email", "e-email", !!ep), fieldErr("cls", "e-cls", u === "runclub" && !$("cls").value), fieldErr("org", "e-org", u === "partner" && !p.org),
       (function () {
         var b = false;
         gIdx().forEach(function (i) {
@@ -1003,7 +1004,7 @@ footer a{color:var(--yellow)}
     var seat = typeof res.table === "number" || /^\d+$/.test(String(res.table))
       ? "第 " + res.table + " 桌" + (res.tname ? "「" + esc(res.tname) + "」" : "") + (res.formed ? "<br /><small>湊滿 10 人，成桌了！🎉</small>" : "")
       : pending ? "湊桌中「" + esc(res.tname) + "」<br /><small>目前 " + res.gcount + "/" + SEATS + " 人，滿 10 人成桌</small>"
-      : p.unit !== "runclub" ? esc(UNITS[p.unit].label) + " 座位區<br /><small>主辦安排，12/11 截止後寄最終座位通知</small>"
+      : !UNITS[p.unit].seat ? esc(UNITS[p.unit].label) + " 座位區<br /><small>主辦安排，12/11 截止後寄最終座位通知</small>"
       : "主辦安排<br /><small>12/11 截止後排桌，會寄最終座位通知</small>";
     $("ticket").innerHTML =
       (res.id ? '<div class="tr"><span>報名編號</span><b>' + esc(res.id) + "</b></div>" : "") +
