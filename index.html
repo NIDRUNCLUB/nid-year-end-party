@@ -469,6 +469,13 @@ footer a{color:var(--yellow)}
   .ik{font-size:12px}
   .iv{font-size:14px}
 }
+
+/* 已成桌統計 */
+.plan-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:16px auto 18px;max-width:720px}
+.plan-stats span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px}
+.plan-stats b{font-family:var(--disp);font-size:18px;margin:0 2px}
+.plan-stats[hidden]{display:none}
+@media (max-width:560px){.plan-stats span{font-size:13px;padding:5px 12px}.plan-stats b{font-size:16px}}
 </style>
 </head>
 <body>
@@ -581,6 +588,7 @@ footer a{color:var(--yellow)}
       <li><span class="num">3</span><b>朋友加入</b><span>點連結報名，自動同桌</span></li>
       <li class="done"><span class="num">4</span><b>湊滿成桌</b><span>滿 10 人成桌、寄成桌通知</span></li>
     </ol>
+    <p class="plan-stats" id="planStats" hidden></p>
     <div class="plan-rules">
       <h3>📋 規則說明</h3>
       <ul>
@@ -888,6 +896,23 @@ footer a{color:var(--yellow)}
       '<div class="row"><span>🪑 座位</span><span>' + seat + "</span></div>" +
       '<div class="sum"><span>應繳金額</span><b>' + money(sum) + "</b></div>";
   }
+
+  /* 已成桌統計（只讀數字；讀不到或還沒有成桌就不顯示，不影響報名） */
+  function loadPlanStats() {
+    if (!SCRIPT_URL || !window.fetch) return;
+    fetch(SCRIPT_URL + "?action=count&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.status !== "ok" || typeof d.formed !== "number" || d.formed < 1) return;
+        var el = $("planStats");
+        el.innerHTML = "<span>🎉 已成桌 <b>" + d.formed + "</b> 桌</span>" +
+          (d.pending ? "<span>🔥 湊桌中 <b>" + d.pending + "</b> 桌</span>" : "") +
+          (d.total ? "<span>👥 已報名 <b>" + d.total + "</b> 人</span>" : "");
+        el.hidden = false;
+      })
+      .catch(function () {});
+  }
+  try { loadPlanStats(); } catch (e) {}
 
   /* 事件 */
   $("cls").addEventListener("change", function () { $("cls").classList.remove("has-error"); $("e-cls").classList.remove("show"); renderTotal(); });
