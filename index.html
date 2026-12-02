@@ -476,6 +476,15 @@ footer a{color:var(--yellow)}
 .plan-stats b{font-family:var(--disp);font-size:18px;margin:0 2px}
 .plan-stats[hidden]{display:none}
 @media (max-width:560px){.plan-stats span{font-size:13px;padding:5px 12px}.plan-stats b{font-size:16px}}
+.paybox{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:18px 22px;margin:14px auto 0;max-width:560px;text-align:left;color:var(--ink)}
+.success .paybox{margin:0 auto 20px}
+#payment .paybox{width:100%}
+.paybox-h{margin:0 0 12px;font-weight:900;font-size:17px}
+.paygrid{display:grid;gap:12px;margin:0 0 14px}
+.paygrid .lbl{display:block;margin:0 0 6px}
+.paybtn:disabled{opacity:.5;cursor:default}
+.paymsg{margin:12px 0 0;font-weight:700;font-size:15px}.paymsg:empty{display:none}
+.paymsg.ok{color:#1a7f37}.paymsg.bad{color:var(--red)}
 </style>
 </head>
 <body>
@@ -721,6 +730,16 @@ footer a{color:var(--yellow)}
       <div class="br"><span>分行</span><b>瑞光分行</b></div>
       <div class="br"><span>帳號</span><b>7165-4022-7006</b></div>
       <p class="bank-note">匯款後請填寫帳號後 5 碼，並私訊 <a href="https://page.line.me/eei8717i" target="_blank" rel="noopener"><b>NID 官方帳號</b></a> 確認，名額才算保留 ✅</p>
+    </div>
+    <div class="paybox">
+      <p class="paybox-h">✍️ 匯款後填寫帳號後 5 碼</p>
+      <div class="paygrid">
+        <div><label class="lbl" for="pay1-phone">報名手機</label><input type="tel" id="pay1-phone" maxlength="12" inputmode="numeric" autocomplete="tel" placeholder="0912345678" /></div>
+        <div><label class="lbl" for="pay1-email">報名 Email</label><input type="email" id="pay1-email" maxlength="80" autocomplete="email" placeholder="name@gmail.com" /></div>
+        <div><label class="lbl" for="pay1-last5">匯款帳號後 5 碼</label><input type="tel" id="pay1-last5" maxlength="5" inputmode="numeric" placeholder="12345" /></div>
+      </div>
+      <button type="button" class="btn paybtn" data-pfx="pay1">送出帳號後 5 碼</button>
+      <p class="paymsg" id="pay1-msg"></p>
     </div></div>
         <p class="mailnote" id="mailNote"></p>
         <div class="share" id="share">
@@ -746,6 +765,16 @@ footer a{color:var(--yellow)}
       <div class="br"><span>分行</span><b>瑞光分行</b></div>
       <div class="br"><span>帳號</span><b>7165-4022-7006</b></div>
       <p class="bank-note">匯款後請填寫帳號後 5 碼，並私訊 <a href="https://page.line.me/eei8717i" target="_blank" rel="noopener"><b>NID 官方帳號</b></a> 確認，名額才算保留 ✅</p>
+    </div>
+    <div class="paybox">
+      <p class="paybox-h">✍️ 匯款後填寫帳號後 5 碼</p>
+      <div class="paygrid">
+        <div><label class="lbl" for="pay2-phone">報名手機</label><input type="tel" id="pay2-phone" maxlength="12" inputmode="numeric" autocomplete="tel" placeholder="0912345678" /></div>
+        <div><label class="lbl" for="pay2-email">報名 Email</label><input type="email" id="pay2-email" maxlength="80" autocomplete="email" placeholder="name@gmail.com" /></div>
+        <div><label class="lbl" for="pay2-last5">匯款帳號後 5 碼</label><input type="tel" id="pay2-last5" maxlength="5" inputmode="numeric" placeholder="12345" /></div>
+      </div>
+      <button type="button" class="btn paybtn" data-pfx="pay2">送出帳號後 5 碼</button>
+      <p class="paymsg" id="pay2-msg"></p>
     </div>
   </div>
 </section>
@@ -1022,6 +1051,29 @@ footer a{color:var(--yellow)}
       });
   });
 
+  /* 回填匯款帳號後 5 碼（報名成功畫面＋頁尾匯款區各一份） */
+  function sendLast5(pf) {
+    var ph = $(pf + "-phone").value.replace(/[^\d]/g, ""), em = $(pf + "-email").value.trim().toLowerCase(),
+        l5 = $(pf + "-last5").value.replace(/[^\d]/g, ""), msg = $(pf + "-msg"), btn = document.querySelector('.paybtn[data-pfx="' + pf + '"]');
+    function say(t, ok) { msg.textContent = t; msg.className = "paymsg " + (ok ? "ok" : "bad"); }
+    if (!/^09\d{8}$/.test(ph)) { say("請填寫報名時的手機（09 開頭共 10 碼）"); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { say("請填寫報名時的 Email"); return; }
+    if (!/^\d{5}$/.test(l5)) { say("帳號後 5 碼請填 5 位數字"); return; }
+    if (DEMO) { say("✅ 已收到帳號後 5 碼 " + l5 + "（預覽模式）", true); return; }
+    btn.disabled = true; say("送出中…", true);
+    fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "last5", phone: ph, email: em, last5: l5 }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        btn.disabled = false;
+        if (res.status === "ok") say("✅ 已收到帳號後 5 碼 " + l5 + (res.id ? "（報名編號 " + res.id + "）" : ""), true);
+        else say(res.message || "送出失敗，請再試一次。");
+      })
+      .catch(function () { btn.disabled = false; say("網路好像不太穩，這次沒有送出，請再按一次。"); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".paybtn"), function (b) {
+    b.addEventListener("click", function () { sendLast5(b.getAttribute("data-pfx")); });
+  });
+
   function done(p, res) {
     $("loader").classList.remove("show");
     $("formArea").style.display = "none";
@@ -1041,6 +1093,7 @@ footer a{color:var(--yellow)}
       (res.fee > 0 ? '<div class="tr"><span>繳費方式</span><b>匯款</b></div>' : "");
     $("bankBox").style.display = res.fee > 0 ? "" : "none";
     $("mailNote").textContent = "確認信已寄到 " + p.email + "，沒收到請看一下垃圾信件匣。";
+    $("pay1-phone").value = p.phone || ""; $("pay1-email").value = p.email || ""; $("pay1-last5").value = ""; $("pay1-msg").textContent = "";
     var share = $("share");
     if (pending && res.code) {
       share.style.display = "";
