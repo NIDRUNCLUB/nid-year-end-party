@@ -688,8 +688,9 @@ footer a{color:var(--yellow)}
               <label class="pick"><input type="radio" name="seatmode" value="auto" /><span class="box"><span class="pt">🎲 主辦安排</span><span class="pd">截止後幫你排桌</span></span><span class="tick">✓</span></label>
             </div>
             <div class="sub-field" id="openField">
-              <label class="lbl" for="tname">桌名（選填）</label>
+              <label class="lbl" for="tname">桌名 <span class="req">*</span></label>
               <input type="text" id="tname" maxlength="20" placeholder="例：週三北田 吃好吃滿桌" />
+              <p class="err" id="e-tname">請填寫桌名</p>
               <p class="hint">報名後會拿到「揪人連結」，朋友點開就會加入這桌。湊滿 10 人（含攜伴）就成桌，系統會寄「成桌通知」；12/11 截止時還沒湊滿，主辦會幫你們補滿。</p>
             </div>
             <div class="sub-field" id="joinField">
@@ -996,6 +997,7 @@ footer a{color:var(--yellow)}
         });
         $("e-pname").classList.toggle("show", b); return b;
       })(),
+      fieldErr("tname", "e-tname", rc && m === "open" && !$("tname").value.trim()),
       fieldErr(null, "e-seat", seatBad)];
     if (bad.some(Boolean)) { document.querySelector(".err.show").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
 
