@@ -949,6 +949,7 @@ footer a{color:var(--yellow)}
         if (p.length) html += '<div class="pl-group"><h3>🔥 湊桌中（' + p.length + ' 桌）</h3><ul>' + p.map(function (t) {
           return '<li><span class="pl-name">' + esc(t.name || "") + '</span><span class="pl-cnt">' + t.count + '/' + seats + '</span></li>';
         }).join("") + "</ul></div>";
+        if (d.host > 0) html += '<div class="pl-group"><h3>🪑 主辦安排中</h3><ul><li><span class="pl-name">' + d.host + ' 位（主辦排桌後公布）</span></li></ul></div>';
         if (!html) return;
         var el = $("planList"); el.innerHTML = html; el.hidden = false;
       })
