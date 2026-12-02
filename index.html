@@ -477,6 +477,17 @@ footer a{color:var(--yellow)}
 .plan-stats[hidden]{display:none}
 @media (max-width:560px){.plan-stats span{font-size:13px;padding:5px 12px}.plan-stats b{font-size:16px}}
 .paybank{margin:0 0 16px;max-width:none}
+/* 桌況列表 */
+.plan-list{max-width:720px;margin:0 auto 18px;display:grid;gap:14px}
+.plan-list[hidden]{display:none}
+.pl-group{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:16px 18px}
+.pl-group h3{margin:0 0 10px;font-size:17px}
+.pl-group ul{list-style:none;margin:0;padding:0}
+.pl-group li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #D8CDBE;font-size:15px}
+.pl-group li:first-child{border-top:0}
+.pl-no{flex:none;font-weight:700;min-width:4.5em}
+.pl-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.pl-cnt{flex:none;font-weight:700;font-family:var(--disp)}
 </style>
 </head>
 <body>
@@ -590,6 +601,7 @@ footer a{color:var(--yellow)}
       <li class="done"><span class="num">4</span><b>湊滿成桌</b><span>滿 10 人成桌、寄成桌通知</span></li>
     </ol>
     <p class="plan-stats" id="planStats" hidden></p>
+    <div class="plan-list" id="planList" hidden></div>
     <div class="plan-rules">
       <h3>📋 規則說明</h3>
       <ul>
@@ -921,6 +933,28 @@ footer a{color:var(--yellow)}
       .catch(function () {});
   }
   try { loadPlanStats(); } catch (e) {}
+
+  /* 桌況列表（只有桌號、桌名、人數；讀不到就不顯示，不影響報名） */
+  function loadTableList() {
+    if (!SCRIPT_URL || !window.fetch) return;
+    fetch(SCRIPT_URL + "?action=tables&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.status !== "ok") return;
+        var seats = d.seats || SEATS, html = "";
+        var f = d.formed || [], p = d.pending || [];
+        if (f.length) html += '<div class="pl-group"><h3>🎉 已排桌（' + f.length + ' 桌）</h3><ul>' + f.map(function (t) {
+          return '<li><span class="pl-no">第 ' + t.no + ' 桌</span><span class="pl-name">' + esc(t.name || "") + '</span><span class="pl-cnt">' + t.count + '/' + seats + '</span></li>';
+        }).join("") + "</ul></div>";
+        if (p.length) html += '<div class="pl-group"><h3>🔥 湊桌中（' + p.length + ' 桌）</h3><ul>' + p.map(function (t) {
+          return '<li><span class="pl-name">' + esc(t.name || "") + '</span><span class="pl-cnt">' + t.count + '/' + seats + '</span></li>';
+        }).join("") + "</ul></div>";
+        if (!html) return;
+        var el = $("planList"); el.innerHTML = html; el.hidden = false;
+      })
+      .catch(function () {});
+  }
+  try { loadTableList(); } catch (e) {}
 
   /* 事件 */
   $("cls").addEventListener("change", function () { $("cls").classList.remove("has-error"); $("e-cls").classList.remove("show"); renderTotal(); });
