@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NID 2026 尾牙｜押注教練</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1410; --ink3:#3A2E26; --yellow:#FADF4B; --red:#D7372B; --cream:#FFF9E0; --pink:#FDB6D8;
+  --mute:#6b5f55; --green:#1F8A4C;
+  --disp:"Anton","Noto Sans TC",Arial,sans-serif;
+  --body:"Noto Sans TC",-apple-system,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{background:var(--ink);color:var(--cream);padding:28px 0 30px;text-align:center}
+.eyebrow{font-family:var(--disp);letter-spacing:.3em;font-size:13px;color:var(--yellow);margin:0 0 4px}
+h1{font-size:34px;font-weight:900;margin:0;line-height:1.25}
+h1 em{font-style:normal;color:var(--yellow)}
+.lead{margin:10px 0 0;font-size:15px;color:#E9DFC9}
+main{padding:22px 0 60px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:18px;margin:0 0 16px}
+.step{font-family:var(--disp);letter-spacing:.2em;font-size:12px;color:var(--red);margin:0 0 2px}
+.card h2{font-size:20px;font-weight:900;margin:0 0 12px}
+label{font-weight:700;font-size:14px;display:block;margin:0 0 6px}
+input[type=tel]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);letter-spacing:.05em}
+input[type=tel]:focus{outline:3px solid var(--yellow);outline-offset:1px}
+.btn{display:block;width:100%;border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font:inherit;font-weight:900;font-size:18px;padding:14px;margin:14px 0 0;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;border:2px solid var(--ink);box-shadow:none;font-size:15px;padding:10px}
+.names{display:grid;gap:8px}
+.name{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--ink);border-radius:12px;padding:11px 14px;background:#fff;font:inherit;font-weight:700;font-size:17px;text-align:left;cursor:pointer;color:var(--ink)}
+.name small{font-weight:500;font-size:13px;color:var(--mute)}
+.name.on{background:var(--yellow)}
+.name[disabled]{background:#eee;border-color:#bbb;color:#888;cursor:not-allowed}
+.coaches{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.coach{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 10px 12px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.coach .ph{width:100%;aspect-ratio:1/1;border-radius:12px;background:var(--cream) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:40px;color:var(--ink3);margin:0 0 8px}
+.coach b{display:block;font-size:18px;font-weight:900;line-height:1.3}
+.coach span{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.coach.on{background:var(--yellow);box-shadow:4px 4px 0 var(--red)}
+.msg{border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px;margin:12px 0 0}
+.msg.err{background:#FFE1DC;color:#8E1F14}
+.msg.info{background:var(--pink)}
+.done{text-align:center;padding:30px 18px}
+.done .big{font-size:56px;line-height:1}
+.done h2{font-size:24px;margin:10px 0 6px}
+.done p{margin:0;color:var(--ink3)}
+.hide{display:none}
+.rules{font-size:14px;color:var(--ink3);margin:0;padding-left:20px}
+.rules li{margin:2px 0}
+.overlay{position:fixed;inset:0;background:rgba(26,20,16,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dialog{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:20px;max-width:400px;width:100%;text-align:center}
+.dialog h3{margin:0 0 8px;font-size:20px}
+.dialog p{margin:0 0 4px}
+.dialog .row{display:flex;gap:10px}
+.dialog .row .btn{margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">NID 2026 尾牙</p>
+    <h1>押注<em>教練</em></h1>
+    <p class="lead">押中贏的教練，就有機會抽中 adidas 跑鞋</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="status" class="card hide"></div>
+
+  <div id="flow" class="hide">
+    <div class="card" id="s1">
+      <p class="step">STEP 1</p>
+      <h2>輸入報名時填的手機</h2>
+      <label for="phone">手機號碼</label>
+      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxx" maxlength="12" />
+      <button class="btn" id="findBtn">找我的報名</button>
+      <div id="m1"></div>
+    </div>
+
+    <div class="card hide" id="s2">
+      <p class="step">STEP 2</p>
+      <h2>選你的名字</h2>
+      <div class="names" id="names"></div>
+      <div id="m2"></div>
+    </div>
+
+    <div class="card hide" id="s3">
+      <p class="step">STEP 3</p>
+      <h2>押一位教練</h2>
+      <div class="coaches" id="coaches"></div>
+      <button class="btn" id="voteBtn" disabled>確認押注</button>
+      <div id="m3"></div>
+    </div>
+
+    <div class="card">
+      <ul class="rules">
+        <li>每人只有一票，押注後不能更改</li>
+        <li>教練不能下注</li>
+        <li>贏的教練揭曉後，從押中的人當中抽出 adidas 跑鞋</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="done" class="card done hide"></div>
+</main>
+
+<div id="confirm" class="overlay hide">
+  <div class="dialog">
+    <h3>確定押注？</h3>
+    <p id="cText"></p>
+    <p style="color:var(--red);font-weight:700;font-size:14px">送出後不能更改</p>
+    <div class="row">
+      <button class="btn ghost" id="cNo">再想想</button>
+      <button class="btn" id="cYes">確定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypoZM-w1l9oeMdo1AC9MkNxppXk5pHuxoUWfF3CFxqJ_b9ZgjCrbwaRx2xi76b-fZWig/exec";
+var $ = function (id) { return document.getElementById(id); };
+var S = { phone: '', pid: '', pname: '', coach: '', coaches: [] };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function msg(el, text, kind) { $(el).innerHTML = text ? '<div class="msg ' + (kind || 'err') + '">' + esc(text) + '</div>' : ''; }
+function post(body) {
+  return fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); });
+}
+
+function showStatus(html) { $('status').innerHTML = html; $('status').classList.remove('hide'); $('flow').classList.add('hide'); }
+
+function load() {
+  showStatus('<p style="margin:0;text-align:center">讀取中…</p>');
+  fetch(SCRIPT_URL + '?action=coaches').then(function (r) { return r.json(); }).then(function (d) {
+    S.coaches = d.coaches || [];
+    if (d.state === 'ended') return showStatus('<h2 style="margin:0 0 4px">押注已截止</h2><p style="margin:0">等教練們比完，現場揭曉！</p>');
+    if (d.state !== 'open' || !S.coaches.length) return showStatus('<h2 style="margin:0 0 4px">押注還沒開放</h2><p style="margin:0">主持人宣布開始後，重新整理這一頁就可以押注。</p><button class="btn" onclick="load()">重新整理</button>');
+    $('status').classList.add('hide'); $('flow').classList.remove('hide');
+    renderCoaches();
+  }).catch(function () { showStatus('<p style="margin:0">連線失敗，請重新整理再試一次。</p><button class="btn" onclick="load()">重新整理</button>'); });
+}
+
+function renderCoaches() {
+  $('coaches').innerHTML = S.coaches.map(function (c) {
+    var ph = c.photo ? '<div class="ph" style="background-image:url(\'' + esc(c.photo) + '\')"></div>' : '<div class="ph">' + esc(c.name.slice(0, 1)) + '</div>';
+    return '<button class="coach' + (S.coach === c.no ? ' on' : '') + '" data-no="' + esc(c.no) + '">' + ph + '<b>' + esc(c.name) + '</b><span>' + esc(c.cls) + '</span></button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.coach'), function (b) {
+    b.onclick = function () { S.coach = b.getAttribute('data-no'); renderCoaches(); $('voteBtn').disabled = !S.pid; };
+  });
+}
+
+$('findBtn').onclick = function () {
+  var ph = $('phone').value.replace(/\D/g, '');
+  if (ph.length < 9) return msg('m1', '請輸入完整的手機號碼');
+  msg('m1', '查詢中…', 'info'); $('findBtn').disabled = true;
+  post({ action: 'lookup', phone: ph }).then(function (d) {
+    $('findBtn').disabled = false;
+    if (d.status !== 'ok') return msg('m1', d.message || '查詢失敗');
+    msg('m1', '');
+    S.phone = ph; S.pid = ''; S.pname = '';
+    $('names').innerHTML = d.people.map(function (p) {
+      var note = p.coach ? '教練不能下注' : p.voted ? '已押注' : (p.guest ? '攜伴' : '');
+      return '<button class="name" data-pid="' + esc(p.pid) + '" data-name="' + esc(p.name) + '"' + (p.coach || p.voted ? ' disabled' : '') + '>' +
+        esc(p.name) + (note ? '<small>' + note + '</small>' : '') + '</button>';
+    }).join('');
+    var open = d.people.filter(function (p) { return !p.coach && !p.voted; });
+    msg('m2', open.length ? '' : '這筆報名的人都已經押過了', 'info');
+    Array.prototype.forEach.call(document.querySelectorAll('.name'), function (b) {
+      b.onclick = function () {
+        if (b.disabled) return;
+        S.pid = b.getAttribute('data-pid'); S.pname = b.getAttribute('data-name');
+        Array.prototype.forEach.call(document.querySelectorAll('.name'), function (x) { x.classList.toggle('on', x === b); });
+        $('s3').classList.remove('hide'); $('voteBtn').disabled = !S.coach;
+        $('s3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+    $('s2').classList.remove('hide');
+  }).catch(function () { $('findBtn').disabled = false; msg('m1', '連線失敗，請再試一次'); });
+};
+
+$('voteBtn').onclick = function () {
+  var c = S.coaches.filter(function (x) { return x.no === S.coach; })[0];
+  if (!S.pid || !c) return;
+  $('cText').innerHTML = '<b>' + esc(S.pname) + '</b> 押 <b>' + esc(c.name) + '</b> 教練';
+  $('confirm').classList.remove('hide');
+};
+$('cNo').onclick = function () { $('confirm').classList.add('hide'); };
+$('cYes').onclick = function () {
+  $('cYes').disabled = true;
+  post({ action: 'vote', phone: S.phone, pid: S.pid, coach: S.coach }).then(function (d) {
+    $('cYes').disabled = false; $('confirm').classList.add('hide');
+    if (d.status !== 'ok') return msg('m3', d.message || '押注失敗');
+    $('flow').classList.add('hide');
+    $('done').innerHTML = '<div class="big">🎯</div><h2>押注成功！</h2><p><b>' + esc(d.name) + '</b> 押了 <b>' + esc(d.coach) + '</b> 教練</p>' +
+      '<p style="margin-top:8px">等教練比完，押中就有機會抽中 adidas 跑鞋</p>' +
+      '<button class="btn ghost" style="margin-top:18px" onclick="location.reload()">幫同行的人押注</button>';
+    $('done').classList.remove('hide');
+  }).catch(function () { $('cYes').disabled = false; $('confirm').classList.add('hide'); msg('m3', '連線失敗，請再試一次'); });
+};
+
+load();
+</script>
+</body>
+</html>

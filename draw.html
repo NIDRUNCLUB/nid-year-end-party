@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>NID 2026 尾牙｜抽獎</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --ink:#1A1410; --ink2:#2A211B; --ink3:#3A2E26; --yellow:#FADF4B; --red:#D7372B; --cream:#FFF9E0; --pink:#FDB6D8;
+  --mute:#C9BBA8; --green:#3FBF73;
+  --disp:"Anton","Noto Sans TC",Arial,sans-serif;
+  --body:"Noto Sans TC",-apple-system,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse 60% 50% at 85% 10%,rgba(250,223,75,.16),transparent 70%),linear-gradient(170deg,#120D0A,#2A1E16);color:var(--cream);font-family:var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.hide{display:none!important}
+
+/* 登入 */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px}
+#login .box{background:var(--ink2);border:2px solid var(--yellow);border-radius:20px;padding:28px;max-width:380px;width:100%;text-align:center}
+#login input{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid var(--yellow);background:var(--ink);color:var(--cream);margin:14px 0 0}
+
+/* 版面 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid rgba(250,223,75,.25)}
+.brand{font-family:var(--disp);letter-spacing:.25em;color:var(--yellow);font-size:16px}
+.tabs{display:flex;gap:8px}
+.tab{background:transparent;border:2px solid var(--yellow);color:var(--yellow);border-radius:999px;padding:6px 18px;font-weight:900}
+.tab.on{background:var(--yellow);color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:22px;padding:22px 24px;min-height:calc(100% - 64px)}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+/* 舞台 */
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:520px;background:rgba(0,0,0,.25);border:2px solid rgba(250,223,75,.35);border-radius:28px;padding:28px}
+.pz-sponsor{font-family:var(--disp);letter-spacing:.3em;color:var(--yellow);font-size:clamp(16px,2vw,24px);margin:0}
+.pz-name{font-size:clamp(34px,5vw,64px);font-weight:900;line-height:1.2;margin:6px 0 2px}
+.pz-sub{color:var(--mute);font-size:clamp(14px,1.6vw,20px);margin:0}
+.roller{margin:34px 0 10px;min-height:1.3em;font-size:clamp(56px,10vw,140px);font-weight:900;line-height:1.15;color:var(--cream)}
+.roller.win{color:var(--yellow);text-shadow:0 0 40px rgba(250,223,75,.45)}
+.who{font-size:clamp(16px,2vw,26px);color:var(--mute);min-height:1.5em;margin:0}
+.actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:30px 0 0}
+.btn{border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font-weight:900;font-size:22px;padding:16px 44px;box-shadow:5px 5px 0 var(--red)}
+.btn:active{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--red)}
+.btn.alt{background:transparent;color:var(--cream);border:2px solid var(--mute);box-shadow:none;font-size:18px;padding:12px 28px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.counts{margin:22px 0 0;color:var(--mute);font-size:15px}
+
+/* 側欄 */
+.side{background:rgba(0,0,0,.25);border:1px solid rgba(250,223,75,.25);border-radius:20px;padding:16px;max-height:calc(100vh - 110px);overflow:auto}
+.side h3{margin:0 0 10px;font-size:16px;color:var(--yellow)}
+.pl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pl li{border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.04);font-size:14px;line-height:1.4;cursor:pointer;border:2px solid transparent}
+.pl li.cur{border-color:var(--yellow);background:rgba(250,223,75,.12)}
+.pl li.done{opacity:.5;cursor:default}
+.pl li b{display:block;font-size:15px}
+.pl li .w{color:var(--yellow)}
+.pl li.big b{color:var(--yellow)}
+
+/* 押注教練 */
+.vote-head{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap}
+#qr{background:#fff;padding:14px;border-radius:16px}
+.state{font-size:clamp(26px,3vw,40px);font-weight:900;margin:0}
+.coachgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:100%;margin:26px 0 0}
+.cc{background:rgba(255,255,255,.05);border:2px solid rgba(250,223,75,.35);border-radius:18px;padding:12px;color:var(--cream);text-align:center}
+.cc .ph{width:100%;aspect-ratio:1/1;border-radius:12px;background:var(--ink3) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:44px;color:var(--yellow);margin:0 0 8px}
+.cc b{display:block;font-size:18px}
+.cc span{display:block;font-size:13px;color:var(--mute)}
+.cc .n{font-family:var(--disp);font-size:30px;color:var(--yellow);margin:4px 0 0}
+.cc.win{border-color:var(--yellow);background:rgba(250,223,75,.18);box-shadow:0 0 0 4px var(--yellow)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;z-index:9}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="box">
+    <p class="brand" style="margin:0">NID 2026 尾牙</p>
+    <h2 style="margin:6px 0 0">抽獎系統</h2>
+    <input id="key" type="password" placeholder="管理密碼" autocomplete="current-password" />
+    <button class="btn" style="margin-top:16px;width:100%" id="loginBtn">進入</button>
+    <p class="small" id="loginMsg"></p>
+  </div>
+</div>
+
+<div id="app" class="hide" style="height:100%">
+  <div class="top">
+    <span class="brand">NID 2026 尾牙</span>
+    <div class="tabs">
+      <button class="tab on" data-tab="main">抽獎</button>
+      <button class="tab" data-tab="coach">押注教練</button>
+    </div>
+    <button class="tab" id="reload" title="重新讀取名單與獎品">↻</button>
+  </div>
+
+  <!-- 一般抽獎 -->
+  <div class="grid" id="tab-main">
+    <div class="stage">
+      <p class="pz-sponsor" id="pzSponsor"></p>
+      <p class="pz-name" id="pzName"></p>
+      <p class="pz-sub" id="pzSub"></p>
+      <div class="roller" id="roller">準備抽獎</div>
+      <p class="who" id="who"></p>
+      <div class="actions" id="actMain"></div>
+      <p class="counts" id="counts"></p>
+    </div>
+    <aside class="side">
+      <h3>獎品順序（點選可改抽這個）</h3>
+      <ul class="pl" id="plist"></ul>
+    </aside>
+  </div>
+
+  <!-- 押注教練 -->
+  <div class="grid hide" id="tab-coach">
+    <div class="stage">
+      <div class="vote-head">
+        <div id="qr"></div>
+        <div style="text-align:left">
+          <p class="pz-sponsor">押注教練</p>
+          <p class="state" id="vState"></p>
+          <p class="pz-sub" id="vCount"></p>
+          <p class="small" id="vUrl"></p>
+        </div>
+      </div>
+      <div class="coachgrid" id="vCoaches"></div>
+      <div class="roller hide" id="vRoller"></div>
+      <p class="who" id="vWho"></p>
+      <div class="actions" id="actCoach"></div>
+    </div>
+    <aside class="side">
+      <h3>主辦操作</h3>
+      <div style="display:grid;gap:8px">
+        <button class="btn alt" data-state="open">開放押注</button>
+        <button class="btn alt" data-state="ended">截止押注</button>
+        <button class="btn alt" data-state="closed">改回未開放</button>
+      </div>
+      <p class="small" style="margin:14px 0 0">截止後，點選贏的教練，再按「抽出 adidas 跑鞋」。</p>
+      <h3 style="margin-top:20px">押注獎品</h3>
+      <ul class="pl" id="vPrize"></ul>
+    </aside>
+  </div>
+</div>
+
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypoZM-w1l9oeMdo1AC9MkNxppXk5pHuxoUWfF3CFxqJ_b9ZgjCrbwaRx2xi76b-fZWig/exec";
+var VOTE_URL = "https://nidrunclub.github.io/nid-year-end-party/vote.html";
+var $ = function (id) { return document.getElementById(id); };
+var KEY = '';
+var D = null;            // drawdata
+var cur = null;          // 目前要抽的獎品 row
+var pick = null;         // 抽出但還沒確認的人
+var rolling = false;
+var vWinner = '';
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500); }
+function post(body) {
+  body.key = KEY;
+  return fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+}
+function rnd(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+
+/* ── 登入與讀資料 ── */
+function load() {
+  return fetch(SCRIPT_URL + '?action=drawdata&key=' + encodeURIComponent(KEY)).then(function (r) { return r.json(); }).then(function (d) {
+    if (d.status !== 'ok') throw new Error(d.message || '讀取失敗');
+    D = d; vWinner = d.vote.winner || vWinner;
+    if (!cur || !prizeByRow(cur) || prizeByRow(cur).status === '已抽出') cur = nextPrize();
+    renderMain(); renderCoach();
+  });
+}
+$('loginBtn').onclick = function () {
+  KEY = $('key').value.trim(); $('loginMsg').textContent = '讀取中…';
+  load().then(function () {
+    try { sessionStorage.setItem('nidDrawKey', KEY); } catch (e) {}
+    $('login').classList.add('hide'); $('app').classList.remove('hide');
+  }).catch(function (e) { $('loginMsg').textContent = e.message; });
+};
+$('key').onkeydown = function (e) { if (e.key === 'Enter') $('loginBtn').click(); };
+try { var k = sessionStorage.getItem('nidDrawKey'); if (k) { $('key').value = k; $('loginBtn').click(); } } catch (e) {}
+$('reload').onclick = function () { if (!rolling) load().then(function () { toast('已重新讀取'); }).catch(function (e) { toast(e.message); }); };
+Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'), function (b) {
+  b.onclick = function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'), function (x) { x.classList.toggle('on', x === b); });
+    $('tab-main').classList.toggle('hide', b.dataset.tab !== 'main');
+    $('tab-coach').classList.toggle('hide', b.dataset.tab !== 'coach');
+  };
+});
+
+/* ── 名單與獎品 ── */
+function usedPids() { var u = {}; D.log.forEach(function (x) { u[x.pid] = 1; }); return u; }
+function pool() { var u = usedPids(); return D.people.filter(function (p) { return !u[p.pid]; }); }
+function prizeByRow(row) { return D.prizes.concat(D.coachPrize).filter(function (p) { return p.row === row; })[0]; }
+function nextPrize() { var p = D.prizes.filter(function (x) { return x.status !== '已抽出'; })[0]; return p ? p.row : null; }
+function isBig(p) { return /dyson|garmin/i.test(p.sponsor + p.prize); }
+function detail(p) { return [p.id, p.guest ? p.host + ' 的攜伴' : p.cls, /^\d+$/.test(p.table) ? '第 ' + p.table + ' 桌' : ''].filter(String).join('｜'); }
+
+function renderMain() {
+  var p = cur ? prizeByRow(cur) : null;
+  $('pzSponsor').textContent = p ? p.sponsor : '';
+  $('pzName').textContent = p ? p.prize : '所有獎品都抽完了 🎉';
+  $('pzSub').textContent = p ? [p.part, p.content].filter(String).join('｜') : '';
+  $('plist').innerHTML = D.prizes.map(function (x, i) {
+    var done = x.status === '已抽出';
+    return '<li data-row="' + x.row + '" class="' + (done ? 'done ' : '') + (x.row === cur ? 'cur ' : '') + (isBig(x) ? 'big' : '') + '">' +
+      '<b>' + (i + 1) + '. ' + esc(x.sponsor) + '｜' + esc(x.prize) + '</b>' +
+      (x.part ? '<span class="small">' + esc(x.part) + '</span>' : '') +
+      (done ? '<div class="w">🎉 ' + esc(x.winner) + '</div>' : '') + '</li>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#plist li'), function (li) {
+    li.onclick = function () {
+      if (rolling || pick || li.classList.contains('done')) return;
+      cur = Number(li.dataset.row); $('roller').textContent = '準備抽獎'; $('roller').classList.remove('win'); $('who').textContent = '';
+      renderMain();
+    };
+  });
+  var left = D.prizes.filter(function (x) { return x.status !== '已抽出'; }).length;
+  $('counts').textContent = '可抽名單 ' + pool().length + ' 人｜剩 ' + left + ' 份獎品';
+  if (!pick && !rolling) $('actMain').innerHTML = p ? '<button class="btn" id="go">開始抽獎</button>' : '';
+  if ($('go')) $('go').onclick = function () { roll(pool(), 'roller', 'who', 'actMain', cur); };
+}
+
+/* ── 抽獎動畫（一般與押注共用）── */
+function roll(list, rollerId, whoId, actId, row) {
+  if (rolling) return;
+  if (!list.length) return toast('沒有可以抽的人了');
+  rolling = true; pick = null;
+  var el = $(rollerId); el.classList.remove('win', 'hide'); $(whoId).textContent = ''; $(actId).innerHTML = '';
+  var win = list[rnd(list.length)], t = 0, delay = 50;
+  (function tick() {
+    el.textContent = list[rnd(list.length)].name;
+    t += delay;
+    if (t < 3200) { delay = Math.min(260, delay * 1.07); setTimeout(tick, delay); return; }
+    el.textContent = win.name; el.classList.add('win'); $(whoId).textContent = detail(win);
+    rolling = false; pick = win;
+    $(actId).innerHTML = '<button class="btn" id="ok_' + actId + '">確認得獎</button><button class="btn alt" id="no_' + actId + '">不在場，重抽</button>';
+    $('ok_' + actId).onclick = function () { save(row, win, '得獎', function () { $(actId).innerHTML = '<button class="btn" id="nx_' + actId + '">下一個</button>'; $('nx_' + actId).onclick = function () { pick = null; el.textContent = '準備抽獎'; el.classList.remove('win'); $(whoId).textContent = ''; if (actId === 'actMain') { cur = nextPrize(); renderMain(); } else renderCoach(); }; }); };
+    $('no_' + actId).onclick = function () {
+      save(row, win, '不在場', function () {
+        pick = null;
+        var again = actId === 'actMain' ? pool() : coachPool();
+        roll(again, rollerId, whoId, actId, row);
+      });
+    };
+  })();
+}
+
+function save(row, person, result, then) {
+  var btns = document.querySelectorAll('#actMain button, #actCoach button'); Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+  post({ action: 'drawsave', row: row, pid: person.pid, name: person.name, result: result }).then(function (d) {
+    if (d.status !== 'ok') { toast(d.message || '寫入失敗'); Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); return; }
+    D.log.push({ pid: person.pid, name: person.name, result: result, no: '', prize: '' });
+    if (result === '得獎') { var p = prizeByRow(row); p.status = '已抽出'; p.winner = person.name; p.wid = person.id; }
+    if (rowIsMain(row)) renderMain(); else renderCoach();
+    then();
+  }).catch(function () { toast('連線失敗，請再按一次'); Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); });
+}
+function rowIsMain(row) { return D.prizes.some(function (p) { return p.row === row; }); }
+
+/* ── 押注教練 ── */
+var qrMade = false;
+function coachPool() {
+  var u = usedPids(), ok = {};
+  D.vote.votes.forEach(function (v) { if (v.coach === vWinner) ok[v.pid] = 1; });
+  return D.people.filter(function (p) { return ok[p.pid] && !u[p.pid]; });
+}
+function renderCoach() {
+  var v = D.vote;
+  if (!qrMade && window.QRCode) { new QRCode($('qr'), { text: VOTE_URL, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); qrMade = true; }
+  $('vUrl').textContent = VOTE_URL;
+  $('vState').textContent = { closed: '押注未開放', open: '開放押注中，掃 QR Code 押注！', ended: '押注已截止' }[v.state] || v.state;
+  $('vCount').textContent = '已押注 ' + v.votes.length + ' 人';
+  $('vCoaches').innerHTML = v.coaches.length ? v.coaches.map(function (c) {
+    var ph = c.photo ? '<div class="ph" style="background-image:url(\'' + esc(c.photo) + '\')"></div>' : '<div class="ph">' + esc(c.name.slice(0, 1)) + '</div>';
+    return '<button class="cc' + (vWinner === c.no ? ' win' : '') + '" data-no="' + esc(c.no) + '">' + ph + '<b>' + esc(c.name) + '</b><span>' + esc(c.cls) + '</span><div class="n">' + (v.tally[c.no] || 0) + ' 票</div></button>';
+  }).join('') : '<p class="small">試算表「押注教練」分頁還沒有教練資料</p>';
+  Array.prototype.forEach.call(document.querySelectorAll('.cc'), function (b) {
+    b.onclick = function () {
+      if (rolling || pick) return;
+      if (v.state !== 'ended') return toast('請先截止押注，再選贏的教練');
+      var c = v.coaches.filter(function (x) { return x.no === b.dataset.no; })[0];
+      if (!confirm('確定贏的是「' + c.name + '」教練？')) return;
+      post({ action: 'votewinner', coach: c.no }).then(function (d) {
+        if (d.status !== 'ok') return toast(d.message || '儲存失敗');
+        vWinner = c.no; D.vote.winner = c.no; renderCoach();
+      });
+    };
+  });
+  var pz = D.coachPrize[0];
+  $('vPrize').innerHTML = D.coachPrize.map(function (p) {
+    return '<li class="' + (p.status === '已抽出' ? 'done' : 'cur') + '"><b>' + esc(p.sponsor) + '｜' + esc(p.prize) + '</b>' + (p.status === '已抽出' ? '<div class="w">🎉 ' + esc(p.winner) + '</div>' : '') + '</li>';
+  }).join('') || '<li class="done">抽獎獎品分頁沒有 adidas 獎品</li>';
+  if (pick || rolling) return;
+  var open = D.coachPrize.filter(function (p) { return p.status !== '已抽出'; })[0];
+  if (vWinner && open && v.state === 'ended') {
+    var n = coachPool().length;
+    $('actCoach').innerHTML = '<button class="btn" id="vGo"' + (n ? '' : ' disabled') + '>抽出 ' + esc(open.prize) + '（押中 ' + n + ' 人）</button>';
+    $('vGo').onclick = function () { roll(coachPool(), 'vRoller', 'vWho', 'actCoach', open.row); };
+  } else $('actCoach').innerHTML = '';
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-state]'), function (b) {
+  b.onclick = function () {
+    var s = b.dataset.state, label = b.textContent;
+    if (!confirm('確定要「' + label + '」？')) return;
+    post({ action: 'votestate', state: s }).then(function (d) {
+      if (d.status !== 'ok') return toast(d.message || '失敗');
+      D.vote.state = s; renderCoach(); toast('已' + label);
+    });
+  };
+});
+// 押注開放期間，每 10 秒更新票數
+setInterval(function () { if (D && D.vote.state === 'open' && !rolling && !pick) load().catch(function () {}); }, 10000);
+</script>
+</body>
+</html>
