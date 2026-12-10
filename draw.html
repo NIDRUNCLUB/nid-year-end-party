@@ -252,7 +252,7 @@ function roll(list, rollerId, whoId, actId, row) {
 }
 
 function save(row, person, result, then) {
-  var btns = document.querySelectorAll('#actMain button, #actCoach button'); Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+  var btns = document.querySelectorAll(rowIsMain(row) ? '#actMain button' : '#actCoach button'); Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
   post({ action: 'drawsave', row: row, pid: person.pid, name: person.name, result: result }).then(function (d) {
     if (d.status !== 'ok') { toast(d.message || '寫入失敗'); Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); return; }
     D.log.push({ pid: person.pid, name: person.name, result: result, no: '', prize: '' });
