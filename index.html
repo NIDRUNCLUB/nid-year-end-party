@@ -782,7 +782,7 @@ footer a{color:var(--yellow)}
   var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypoZM-w1l9oeMdo1AC9MkNxppXk5pHuxoUWfF3CFxqJ_b9ZgjCrbwaRx2xi76b-fZWig/exec";          // Apps Script /exec 網址；留空＝本機預覽用的假資料
   var OPEN_AT = new Date("2026-11-30T00:00:00+08:00");    // 報名開始（11/30 起先開放內部測試；正式公告 12/1）
   var CLOSE_AT = new Date("2026-12-11T23:59:59+08:00");   // 報名截止
-  var LATE_UNTIL = new Date("2026-12-13T23:50:00+08:00");   // 專屬補報名連結截止
+  var LATE_UNTIL = new Date("2026-12-13T23:59:59+08:00");   // 專屬補報名連結截止
   var LATE = new Date() < LATE_UNTIL ? ((location.search.match(/[?&]late=([\w-]+)/) || [])[1] || "") : "";   // 截止後專屬補報名連結（?late=通行碼，後台驗證）
   var SEATS = 10;                                          // 一桌幾人
   var MAX_GUESTS = 9;                                      // 攜伴不限名額（只受一桌 10 人限制）
