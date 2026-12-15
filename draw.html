@@ -195,7 +195,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'), functi
 
 /* ── 名單與獎品 ── */
 function usedPids() { var u = {}; D.log.forEach(function (x) { u[x.pid] = 1; }); return u; }
-function pool() { var u = usedPids(); return D.people.filter(function (p) { return !u[p.pid]; }); }
+function pool() { var u = usedPids(); return D.people.filter(function (p) { return !p.guest && !u[p.pid]; }); }   // 一般抽獎限報名本人（會員／教練），攜伴不抽
 function prizeByRow(row) { return D.prizes.concat(D.coachPrize).filter(function (p) { return p.row === row; })[0]; }
 function nextPrize() { var p = D.prizes.filter(function (x) { return x.status !== '已抽出'; })[0]; return p ? p.row : null; }
 function isBig(p) { return /dyson|garmin/i.test(p.sponsor + p.prize); }
