@@ -221,7 +221,7 @@ function renderMain() {
     };
   });
   var left = D.prizes.filter(function (x) { return x.status !== '已抽出'; }).length;
-  $('counts').textContent = '可抽名單 ' + pool().length + ' 人｜剩 ' + left + ' 份獎品';
+  $('counts').textContent = '剩 ' + left + ' 份獎品';
   if (!pick && !rolling) $('actMain').innerHTML = p ? '<button class="btn" id="go">開始抽獎</button>' : '';
   if ($('go')) $('go').onclick = function () { roll(pool(), 'roller', 'who', 'actMain', cur); };
 }
