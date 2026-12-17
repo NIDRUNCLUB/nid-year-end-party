@@ -62,6 +62,7 @@ button{font:inherit;cursor:pointer}
 .pl li b{display:block;font-size:15px}
 .pl li .w{color:var(--yellow)}
 .pl li.big b{color:var(--yellow)}
+.pl li.sh{background:none;border:0;cursor:default;color:var(--yellow);font-weight:900;font-size:15px;padding:12px 4px 2px}
 
 /* 押注教練 */
 .vote-head{display:flex;gap:24px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -169,7 +170,11 @@ var cur = null;          // 目前要抽的獎品 row
 var pick = null;         // 抽出但還沒確認的人
 var rolling = false;
 var vWinner = '';
-var batch = null;        // 同品項一次抽：{ prizes:[], picks:[], saved:0 }
+var batch = null;
+// 三個階段（依獎品編號）
+var STAGES = [{ n: 1, name: '第一階段', from: 1, to: 22 }, { n: 2, name: '第二階段', from: 23, to: 42 }, { n: 3, name: '第三階段', from: 43, to: 67 }];
+function stageOf(p) { var no = Number(p.no); for (var i = 0; i < STAGES.length; i++) if (no <= STAGES[i].to) return STAGES[i]; return STAGES[STAGES.length - 1]; }
+var stageOk = 0;         // 主持人已經開始的階段        // 同品項一次抽：{ prizes:[], picks:[], saved:0 }
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500); }
@@ -185,6 +190,7 @@ function load() {
     if (d.status !== 'ok') throw new Error(d.message || '讀取失敗');
     D = d; vWinner = d.vote.winner || vWinner;
     if (!cur || !prizeByRow(cur) || prizeByRow(cur).status === '已抽出') cur = nextPrize();
+    if (!stageOk && cur) stageOk = stageOf(prizeByRow(cur)).n;
     renderMain(); renderCoach();
   });
 }
@@ -232,18 +238,22 @@ function detail(p) { return [p.id, p.guest ? p.host + ' 的攜伴' : p.cls, /^\d
 
 function renderMain() {
   var p = cur ? prizeByRow(cur) : null;
+  var st = p ? stageOf(p) : null;
+  var hold = !!(st && st.n > stageOk && !batch && !pick && !rolling);   // 上一階段抽完，等主持人按開始
   $('pzSponsor').textContent = p ? p.sponsor : '';
   $('pzName').textContent = p ? p.prize : '所有獎品都抽完了 🎉';
   var g = batch ? batch.prizes : (p ? groupFrom(cur) : []);
   $('pzSub').textContent = p ? (g.length > 1 ? ['共 ' + g.length + ' 份', p.content] : [p.part, p.content]).filter(String).join('｜') : '';
+  var lastSt = 0;
   $('plist').innerHTML = D.prizes.map(function (x, i) {
-    var done = x.status === '已抽出';
-    return '<li data-row="' + x.row + '" class="' + (done ? 'done ' : '') + (x.row === cur ? 'cur ' : '') + (isBig(x) ? 'big' : '') + '">' +
+    var done = x.status === '已抽出', xs = stageOf(x), h = '';
+    if (xs.n !== lastSt) { lastSt = xs.n; h = '<li class="sh">' + xs.name + '（第 ' + xs.from + '～' + xs.to + ' 份）</li>'; }
+    return h + '<li data-row="' + x.row + '" class="' + (done ? 'done ' : '') + (x.row === cur ? 'cur ' : '') + (isBig(x) ? 'big' : '') + '">' +
       '<b>' + (i + 1) + '. ' + esc(x.sponsor) + '｜' + esc(x.prize) + '</b>' +
       (x.part ? '<span class="small">' + esc(x.part) + '</span>' : '') +
       (done ? '<div class="w">🎉 ' + esc(x.winner) + '</div>' : '') + '</li>';
   }).join('');
-  Array.prototype.forEach.call(document.querySelectorAll('#plist li'), function (li) {
+  Array.prototype.forEach.call(document.querySelectorAll('#plist li[data-row]'), function (li) {
     li.onclick = function () {
       if (rolling || pick || batch || li.classList.contains('done')) return;
       cur = Number(li.dataset.row); $('roller').textContent = '準備抽獎'; $('roller').classList.remove('win'); $('who').textContent = '';
@@ -251,7 +261,18 @@ function renderMain() {
     };
   });
   var left = D.prizes.filter(function (x) { return x.status !== '已抽出'; }).length;
-  $('counts').textContent = '剩 ' + left + ' 份獎品';
+  $('counts').textContent = (st ? st.name + '｜' : '') + '剩 ' + left + ' 份獎品';
+  if (!batch) $('roller').classList.toggle('hide', hold);
+  if (hold) {
+    var prev = STAGES[st.n - 2];
+    $('pzSponsor').textContent = '';
+    $('pzName').textContent = (prev ? prev.name : '') + '抽獎結束 🎉';
+    $('pzSub').textContent = '接下來：' + st.name + '（第 ' + st.from + '～' + st.to + ' 份）';
+    $('who').textContent = '';
+    $('actMain').innerHTML = '<button class="btn" id="stGo">開始' + st.name + '</button>';
+    $('stGo').onclick = function () { stageOk = st.n; renderMain(); };
+    return;
+  }
   if (!pick && !rolling && !batch) {
     $('actMain').innerHTML = p ? '<button class="btn" id="go">' + (g.length > 1 ? '一次抽 ' + g.length + ' 位' : '開始抽獎') + '</button>' : '';
     if ($('go')) $('go').onclick = function () { if (g.length > 1) startBatch(g); else roll(pool(), 'roller', 'who', 'actMain', cur); };
