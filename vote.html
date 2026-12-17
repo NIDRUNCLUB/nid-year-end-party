@@ -179,11 +179,16 @@ $('findBtn').onclick = function () {
         if (b.disabled) return;
         S.pid = b.getAttribute('data-pid'); S.pname = b.getAttribute('data-name');
         Array.prototype.forEach.call(document.querySelectorAll('.name'), function (x) { x.classList.toggle('on', x === b); });
-        $('s3').classList.remove('hide'); $('voteBtn').disabled = !S.coach;
+        $('s3').classList.remove('hide'); $('voteBtn').disabled = !S.coach; msg('m3', '');
         $('s3').scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
     });
     $('s2').classList.remove('hide');
+    if (d.people.some(function (p) { return p.coach; })) {   // 教練不能押，但可以停在教練照片區看看
+      $('s3').classList.remove('hide'); $('voteBtn').disabled = true;
+      msg('m3', '教練不能下注，可以看看大家的照片 😊', 'info');
+      if (!open.length) $('s3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }).catch(function () { $('findBtn').disabled = false; msg('m1', '連線失敗，請再試一次'); });
 };
 
