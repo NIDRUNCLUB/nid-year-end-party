@@ -74,6 +74,17 @@ button{font:inherit;cursor:pointer}
 .cc span{display:block;font-size:13px;color:var(--mute)}
 .cc .n{font-family:var(--disp);font-size:30px;color:var(--yellow);margin:4px 0 0}
 .cc.win{border-color:var(--yellow);background:rgba(250,223,75,.18);box-shadow:0 0 0 4px var(--yellow)}
+/* 同品項一次抽 */
+.batch{display:grid;gap:16px;width:100%;margin:26px 0 0}
+.bc{background:rgba(255,255,255,.05);border:2px solid rgba(250,223,75,.35);border-radius:20px;padding:18px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bc .pt{font-size:13px;color:var(--mute)}
+.bc .nm{font-size:clamp(24px,3.2vw,52px);font-weight:900;line-height:1.15;min-height:1.2em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}
+.bc .dt{font-size:clamp(12px,1.2vw,16px);color:var(--mute);min-height:1.4em}
+.bc.win{border-color:var(--yellow);background:rgba(250,223,75,.12)}
+.bc.win .nm{color:var(--yellow);text-shadow:0 0 30px rgba(250,223,75,.45)}
+.bc.ok{border-color:var(--green)}
+.bc .btn.alt{font-size:15px;padding:8px 14px;margin-top:4px;white-space:nowrap}
+@media (max-width:900px){.batch{grid-template-columns:1fr 1fr!important}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;z-index:9}
 </style>
 </head>
@@ -107,6 +118,7 @@ button{font:inherit;cursor:pointer}
       <p class="pz-sub" id="pzSub"></p>
       <div class="roller" id="roller">準備抽獎</div>
       <p class="who" id="who"></p>
+      <div class="batch hide" id="batch"></div>
       <div class="actions" id="actMain"></div>
       <p class="counts" id="counts"></p>
     </div>
@@ -157,6 +169,7 @@ var cur = null;          // 目前要抽的獎品 row
 var pick = null;         // 抽出但還沒確認的人
 var rolling = false;
 var vWinner = '';
+var batch = null;        // 同品項一次抽：{ prizes:[], picks:[], saved:0 }
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500); }
@@ -184,7 +197,7 @@ $('loginBtn').onclick = function () {
 };
 $('key').onkeydown = function (e) { if (e.key === 'Enter') $('loginBtn').click(); };
 try { var k = sessionStorage.getItem('nidDrawKey'); if (k) { $('key').value = k; $('loginBtn').click(); } } catch (e) {}
-$('reload').onclick = function () { if (!rolling) load().then(function () { toast('已重新讀取'); }).catch(function (e) { toast(e.message); }); };
+$('reload').onclick = function () { if (!rolling && !batch) load().then(function () { toast('已重新讀取'); }).catch(function (e) { toast(e.message); }); };
 Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'), function (b) {
   b.onclick = function () {
     Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'), function (x) { x.classList.toggle('on', x === b); });
@@ -199,13 +212,30 @@ function pool() { var u = usedPids(); return D.people.filter(function (p) { retu
 function prizeByRow(row) { return D.prizes.concat(D.coachPrize).filter(function (p) { return p.row === row; })[0]; }
 function nextPrize() { var p = D.prizes.filter(function (x) { return x.status !== '已抽出'; })[0]; return p ? p.row : null; }
 function isBig(p) { return /dyson|garmin/i.test(p.sponsor + p.prize); }
+// 從 row 開始，往後湊同廠商、同品項、還沒抽的獎品（最多 5 份；大獎一次一個）
+var BATCH_MAX = 5;
+function groupFrom(row) {
+  var list = D.prizes, i = -1;
+  for (var k = 0; k < list.length; k++) if (list[k].row === row) { i = k; break; }
+  if (i < 0) return [];
+  var p0 = list[i];
+  if (isBig(p0)) return [p0];
+  var g = [];
+  for (var j = i; j < list.length && g.length < BATCH_MAX; j++) {
+    var p = list[j];
+    if (p.sponsor !== p0.sponsor || p.prize !== p0.prize) break;
+    if (p.status !== '已抽出') g.push(p);
+  }
+  return g;
+}
 function detail(p) { return [p.id, p.guest ? p.host + ' 的攜伴' : p.cls, /^\d+$/.test(p.table) ? '第 ' + p.table + ' 桌' : ''].filter(String).join('｜'); }
 
 function renderMain() {
   var p = cur ? prizeByRow(cur) : null;
   $('pzSponsor').textContent = p ? p.sponsor : '';
   $('pzName').textContent = p ? p.prize : '所有獎品都抽完了 🎉';
-  $('pzSub').textContent = p ? [p.part, p.content].filter(String).join('｜') : '';
+  var g = batch ? batch.prizes : (p ? groupFrom(cur) : []);
+  $('pzSub').textContent = p ? (g.length > 1 ? ['共 ' + g.length + ' 份', p.content] : [p.part, p.content]).filter(String).join('｜') : '';
   $('plist').innerHTML = D.prizes.map(function (x, i) {
     var done = x.status === '已抽出';
     return '<li data-row="' + x.row + '" class="' + (done ? 'done ' : '') + (x.row === cur ? 'cur ' : '') + (isBig(x) ? 'big' : '') + '">' +
@@ -215,15 +245,17 @@ function renderMain() {
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('#plist li'), function (li) {
     li.onclick = function () {
-      if (rolling || pick || li.classList.contains('done')) return;
+      if (rolling || pick || batch || li.classList.contains('done')) return;
       cur = Number(li.dataset.row); $('roller').textContent = '準備抽獎'; $('roller').classList.remove('win'); $('who').textContent = '';
       renderMain();
     };
   });
   var left = D.prizes.filter(function (x) { return x.status !== '已抽出'; }).length;
   $('counts').textContent = '剩 ' + left + ' 份獎品';
-  if (!pick && !rolling) $('actMain').innerHTML = p ? '<button class="btn" id="go">開始抽獎</button>' : '';
-  if ($('go')) $('go').onclick = function () { roll(pool(), 'roller', 'who', 'actMain', cur); };
+  if (!pick && !rolling && !batch) {
+    $('actMain').innerHTML = p ? '<button class="btn" id="go">' + (g.length > 1 ? '一次抽 ' + g.length + ' 位' : '開始抽獎') + '</button>' : '';
+    if ($('go')) $('go').onclick = function () { if (g.length > 1) startBatch(g); else roll(pool(), 'roller', 'who', 'actMain', cur); };
+  }
 }
 
 /* ── 抽獎動畫（一般與押注共用）── */
@@ -251,15 +283,106 @@ function roll(list, rollerId, whoId, actId, row) {
   })();
 }
 
-function save(row, person, result, then) {
-  var btns = document.querySelectorAll(rowIsMain(row) ? '#actMain button' : '#actCoach button'); Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
-  post({ action: 'drawsave', row: row, pid: person.pid, name: person.name, result: result }).then(function (d) {
-    if (d.status !== 'ok') { toast(d.message || '寫入失敗'); Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); return; }
+// 寫一筆抽獎結果；成功時更新本機資料。回傳 true／false
+function saveRaw(row, person, result) {
+  return post({ action: 'drawsave', row: row, pid: person.pid, name: person.name, result: result }).then(function (d) {
+    if (d.status !== 'ok') { toast(d.message || '寫入失敗'); return false; }
     D.log.push({ pid: person.pid, name: person.name, result: result, no: '', prize: '' });
     if (result === '得獎') { var p = prizeByRow(row); p.status = '已抽出'; p.winner = person.name; p.wid = person.id; }
+    return true;
+  }, function () { toast('連線失敗，請再按一次'); return false; });
+}
+function save(row, person, result, then) {
+  var btns = document.querySelectorAll(rowIsMain(row) ? '#actMain button' : '#actCoach button'); Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+  saveRaw(row, person, result).then(function (ok) {
+    if (!ok) { Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); return; }
     if (rowIsMain(row)) renderMain(); else renderCoach();
     then();
-  }).catch(function () { toast('連線失敗，請再按一次'); Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); });
+  });
+}
+
+/* ── 同品項一次抽 ── */
+function spin(card, list, win, dur, done) {
+  var nm = card.querySelector('.nm'), dt = card.querySelector('.dt'), t = 0, delay = 50;
+  card.classList.remove('win', 'ok'); dt.textContent = '';
+  (function tick() {
+    nm.textContent = list[rnd(list.length)].name;
+    t += delay;
+    if (t < dur) { delay = Math.min(260, delay * 1.07); setTimeout(tick, delay); return; }
+    nm.textContent = win.name; dt.textContent = detail(win); card.classList.add('win');
+    done();
+  })();
+}
+function batchCard(k) { return $('bc' + k); }
+function batchLock(on) { Array.prototype.forEach.call(document.querySelectorAll('#batch button, #actMain button'), function (b) { b.disabled = on; }); }
+function startBatch(g) {
+  if (rolling || batch) return;
+  var list = pool();
+  if (list.length < g.length) return toast('可以抽的人不夠 ' + g.length + ' 位');
+  batch = { prizes: g, picks: [], saved: 0 };
+  var left = list.slice();
+  g.forEach(function () { batch.picks.push(left.splice(rnd(left.length), 1)[0]); });
+  $('roller').classList.add('hide'); $('who').textContent = ''; $('actMain').innerHTML = '';
+  var box = $('batch');
+  box.style.gridTemplateColumns = 'repeat(' + g.length + ',minmax(0,1fr))';
+  box.innerHTML = g.map(function (p, k) {
+    return '<div class="bc" id="bc' + k + '"><span class="pt">' + esc(p.part) + '</span><div class="nm"></div><div class="dt"></div><div class="ba"></div></div>';
+  }).join('');
+  box.classList.remove('hide');
+  rolling = true;
+  var landed = 0;
+  g.forEach(function (p, k) {
+    spin(batchCard(k), list, batch.picks[k], 3200 + k * 450, function () { if (++landed === g.length) { rolling = false; batchActions(); } });
+  });
+}
+function batchActions() {
+  batch.prizes.forEach(function (p, k) {
+    var ba = batchCard(k).querySelector('.ba');
+    if (k < batch.saved) { ba.innerHTML = ''; batchCard(k).classList.add('ok'); return; }
+    ba.innerHTML = '<button class="btn alt">不在場，重抽</button>';
+    ba.querySelector('button').onclick = function () { batchReroll(k); };
+  });
+  $('actMain').innerHTML = '<button class="btn" id="bOk">全部確認得獎</button>';
+  $('bOk').onclick = batchConfirm;
+}
+function batchReroll(k) {
+  if (rolling) return;
+  var p = batch.prizes[k], gone = batch.picks[k];
+  batchLock(true);
+  saveRaw(p.row, gone, '不在場').then(function (ok) {
+    if (!ok) { batchLock(false); return; }
+    var taken = {}; batch.picks.forEach(function (x, i) { if (i !== k) taken[x.pid] = 1; });
+    var list = pool().filter(function (x) { return !taken[x.pid]; });
+    renderMain();
+    if (!list.length) { toast('沒有可以抽的人了'); batchLock(false); return; }
+    var win = list[rnd(list.length)];
+    batch.picks[k] = win;
+    rolling = true; $('actMain').innerHTML = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#batch .ba'), function (x) { x.innerHTML = ''; });
+    spin(batchCard(k), list, win, 2600, function () { rolling = false; batchActions(); });
+  });
+}
+function batchConfirm() {
+  batchLock(true);
+  (function next() {
+    if (batch.saved >= batch.prizes.length) { batchDone(); return; }
+    var k = batch.saved;
+    saveRaw(batch.prizes[k].row, batch.picks[k], '得獎').then(function (ok) {
+      if (!ok) { batchActions(); return; }        // 已寫入的保留，按「全部確認得獎」會從沒寫入的那位繼續
+      batch.saved++; batchCard(k).classList.add('ok'); batchCard(k).querySelector('.ba').innerHTML = '';
+      next();
+    });
+  })();
+}
+function batchDone() {
+  renderMain();
+  $('actMain').innerHTML = '<button class="btn" id="bNext">下一個</button>';
+  $('bNext').onclick = function () {
+    batch = null;
+    $('batch').classList.add('hide'); $('batch').innerHTML = '';
+    $('roller').classList.remove('hide', 'win'); $('roller').textContent = '準備抽獎';
+    cur = nextPrize(); renderMain();
+  };
 }
 function rowIsMain(row) { return D.prizes.some(function (p) { return p.row === row; }); }
 
@@ -315,7 +438,7 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-state]'), function
   };
 });
 // 押注開放期間，每 10 秒更新票數
-setInterval(function () { if (D && D.vote.state === 'open' && !rolling && !pick) load().catch(function () {}); }, 10000);
+setInterval(function () { if (D && D.vote.state === 'open' && !rolling && !pick && !batch) load().catch(function () {}); }, 10000);
 </script>
 </body>
 </html>
