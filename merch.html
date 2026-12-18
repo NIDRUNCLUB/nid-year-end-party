@@ -69,12 +69,12 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
   <div class="wrap">
     <p class="eyebrow">NID RUN CLUB #10</p>
     <h1>十週年限定服飾<br><em>預購</em></h1>
-    <p>跑步背心・短袖・長袖，各兩款</p>
+    <p>跑步背心・短袖・彈性長袖</p>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="pic"><a href="merch-preorder.jpg" target="_blank" rel="noopener"><img src="merch-preorder.jpg" alt="NID RUN CLUB 十週年限定服飾：短袖黑底黃字、短袖黑底灰字、長袖黃色、長袖黑色、跑步背心黃色、跑步背心黑色" /></a></div>
+  <div class="pic"><a href="merch-preorder.jpg" target="_blank" rel="noopener"><img src="merch-preorder.jpg" alt="NID RUN CLUB 十週年限定服飾：短袖燙印棉黑底黃字、短袖反光棉黑底灰字、彈性長袖黃色與黑色、跑步背心黃色與黑色" /></a></div>
 
   <form id="form" novalidate>
     <section class="card">
@@ -86,7 +86,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
 
     <section class="card">
       <h2>2. 選擇商品</h2>
-      <p class="sub">價格待定。可以加好幾件不同款式。</p>
+      <p class="sub">可以加好幾件不同款式。全部免運寄送。</p>
       <div id="items"></div>
       <button type="button" class="add" id="addItem">＋ 再加一款</button>
       <p class="sum" id="sum"></p>
@@ -104,6 +104,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
         <tr><td>銀行</td><td>822 中國信託銀行</td></tr>
         <tr><td>分行</td><td>瑞光分行</td></tr>
         <tr><td>帳號</td><td>7165-4022-7006</td></tr>
+        <tr><td>應匯金額</td><td><b id="pay">選好商品後顯示</b></td></tr>
       </table>
       <label class="f">匯款帳號後 5 碼 <small>（選填）</small><input id="last5" inputmode="numeric" maxlength="5" placeholder="例如 12345" /></label>
     </section>
@@ -116,6 +117,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
     <p class="big">預購完成！</p>
     <p>預購編號 <b id="dId"></b></p>
     <table id="dList"></table>
+    <p style="margin-top:12px">合計 <b id="dTotal"></b>，請匯款至江凱為 822 中國信託 7165-4022-7006。</p>
     <p class="sub" style="margin-top:14px">有問題請洽 NID 官方 LINE。</p>
   </section>
 </main>
@@ -125,12 +127,14 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
 <script>
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypoZM-w1l9oeMdo1AC9MkNxppXk5pHuxoUWfF3CFxqJ_b9ZgjCrbwaRx2xi76b-fZWig/exec";
 
-var STYLES = {
-  '跑步背心': ['黃色', '黑色'],
-  '短袖': ['黑底黃字', '黑底灰字'],
-  '長袖': ['黃色', '黑色']
+var BIG = ['XS', 'S', 'M', 'L', 'XL', '2XL'], TEE = ['S', 'M', 'L', 'XL', '2XL'];
+var PRODUCTS = {
+  '跑步背心':       { price: 850,  colors: ['黃色', '黑色'], sizes: BIG },
+  '彈性長袖':       { price: 1100, colors: ['黃色', '黑色'], sizes: BIG },
+  '短袖（反光棉）': { price: 850,  colors: ['黑底灰字'],     sizes: TEE },
+  '短袖（燙印棉）': { price: 700,  colors: ['黑底黃字'],     sizes: TEE }
 };
-var SIZES = ['S', 'M', 'L', 'XL'];
+function money(n) { return '$' + n.toLocaleString('en-US'); }
 
 function $(id) { return document.getElementById(id); }
 function opts(list, ph) {
@@ -143,16 +147,22 @@ function addItem() {
   box.innerHTML =
     '<div class="hd"><span class="no"></span><button type="button" class="rm">移除</button></div>' +
     '<div class="grid">' +
-      '<label class="f full">款式 *<select class="st">' + opts(Object.keys(STYLES), '請選擇款式') + '</select></label>' +
+      '<label class="f full">款式 *<select class="st"><option value="">請選擇款式</option>' +
+        Object.keys(PRODUCTS).map(function (k) { return '<option value="' + k + '">' + k + '　' + money(PRODUCTS[k].price) + '</option>'; }).join('') + '</select></label>' +
       '<label class="f">顏色 *<select class="co" disabled>' + opts([], '先選款式') + '</select></label>' +
-      '<label class="f">尺寸 *<select class="sz">' + opts(SIZES, '請選擇') + '</select></label>' +
+      '<label class="f">尺寸 *<select class="sz" disabled>' + opts([], '先選款式') + '</select></label>' +
       '<label class="f full">數量 *<select class="qt">' + opts([1,2,3,4,5,6,7,8,9,10], '請選擇') + '</select></label>' +
     '</div>';
-  var st = box.querySelector('.st'), co = box.querySelector('.co');
+  var st = box.querySelector('.st'), co = box.querySelector('.co'), sz = box.querySelector('.sz');
   st.addEventListener('change', function () {
-    var list = STYLES[st.value] || [];
+    var p = PRODUCTS[st.value], list = p ? p.colors : [], sizes = p ? p.sizes : [];
     co.innerHTML = opts(list, list.length ? '請選擇顏色' : '先選款式');
     co.disabled = !list.length;
+    if (list.length === 1) co.value = list[0];
+    var keep = sz.value;
+    sz.innerHTML = opts(sizes, sizes.length ? '請選擇' : '先選款式');
+    sz.disabled = !sizes.length;
+    if (sizes.indexOf(keep) >= 0) sz.value = keep;
     refresh();
   });
   box.querySelectorAll('select').forEach(function (s) { s.addEventListener('change', refresh); });
@@ -163,13 +173,16 @@ function addItem() {
 
 function refresh() {
   var boxes = $('items').querySelectorAll('.item');
-  var total = 0;
+  var total = 0, amount = 0;
   boxes.forEach(function (b, i) {
     b.querySelector('.no').textContent = '第 ' + (i + 1) + ' 款';
     b.querySelector('.rm').classList.toggle('hide', boxes.length === 1);
-    total += Number(b.querySelector('.qt').value) || 0;
+    var q = Number(b.querySelector('.qt').value) || 0, p = PRODUCTS[b.querySelector('.st').value];
+    total += q;
+    if (p) amount += p.price * q;
   });
-  $('sum').textContent = total ? '共 ' + total + ' 件' : '';
+  $('sum').textContent = total ? '共 ' + total + ' 件，合計 ' + money(amount) : '';
+  $('pay').textContent = amount ? money(amount) : '選好商品後顯示';
 }
 
 function readItems() {
@@ -211,9 +224,12 @@ $('form').addEventListener('submit', function (ev) {
   }).then(function (res) { return res.json(); }).then(function (d) {
     if (d.status !== 'ok') throw new Error(d.message || '送出失敗，請再試一次。');
     $('dId').textContent = d.id;
+    var amt = 0;
     $('dList').innerHTML = r.items.map(function (it) {
-      return '<tr><td>' + it.style + '</td><td>' + it.color + '</td><td>' + it.size + '</td><td>× ' + it.qty + '</td></tr>';
+      var sub = PRODUCTS[it.style].price * it.qty; amt += sub;
+      return '<tr><td>' + it.style + '</td><td>' + it.color + '</td><td>' + it.size + '</td><td>× ' + it.qty + '</td><td>' + money(sub) + '</td></tr>';
     }).join('');
+    $('dTotal').textContent = money(d.total || amt);
     $('form').classList.add('hide');
     $('done').classList.remove('hide');
     window.scrollTo(0, 0);
