@@ -58,6 +58,20 @@ textarea{min-height:76px;resize:vertical}
 .submit{display:block;width:100%;margin:22px 0 0;padding:15px;border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font:inherit;font-size:18px;font-weight:900;box-shadow:5px 5px 0 var(--red);cursor:pointer}
 .submit[disabled]{opacity:.6;cursor:default}
 .err{color:var(--red);font-weight:700;margin:12px 0 0}
+.modal{position:fixed;inset:0;background:rgba(26,20,16,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.mbox{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--yellow);width:100%;max-width:460px;max-height:90vh;overflow:auto;padding:20px}
+.mbox h2{margin:0 0 10px;font-size:21px;font-weight:900}
+.mbox table{width:100%;border-collapse:collapse;font-size:15px}
+.mbox td{padding:7px 4px;border-bottom:1px dashed var(--line);vertical-align:top}
+.mbox .r{text-align:right;white-space:nowrap}
+.mtotal{background:var(--yellow);border-radius:12px;padding:10px 14px;margin:14px 0;font-size:15px}
+.mtotal b{font-size:24px;font-weight:900}
+.minfo{font-size:14px;color:var(--mute);margin:0 0 14px;line-height:1.6;word-break:break-all}
+.mbtns{display:flex;gap:10px}
+.mbtns button{flex:1;padding:13px;border-radius:999px;font:inherit;font-size:16px;font-weight:900;cursor:pointer;border:2px solid var(--ink)}
+.mback{background:#fff;color:var(--ink)}
+.mok{background:var(--yellow);color:var(--ink);box-shadow:4px 4px 0 var(--red)}
+.mok[disabled]{opacity:.6;cursor:default}
 
 .done{text-align:center}
 .done .big{font-family:var(--disp);font-size:40px;color:var(--green);margin:0}
@@ -122,8 +136,20 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
     <p>預購編號 <b id="dId"></b></p>
     <table id="dList"></table>
     <p style="margin-top:12px">合計 <b id="dTotal"></b>，請匯款至江凱為 822 中國信託 7165-4022-7006。</p>
+    <p style="margin-top:8px">確認信已寄到 <b id="dEmail"></b>，匯款後請私訊 NID 小編（官方 LINE）告知<b>轉帳帳號後 5 碼</b>。</p>
     <p class="sub" style="margin-top:14px">有問題請洽 NID 官方 LINE。</p>
   </section>
+
+  <div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="mbox">
+      <h2 id="mTitle">確認預購內容</h2>
+      <table id="mList"></table>
+      <div class="mtotal">應匯金額 <b id="mTotal"></b></div>
+      <p class="minfo" id="mInfo"></p>
+      <p class="err hide" id="mErr"></p>
+      <div class="mbtns"><button type="button" class="mback" id="mBack">返回修改</button><button type="button" class="mok" id="mOk">確認送出</button></div>
+    </div>
+  </div>
 </main>
 
 <footer>NID RUN CLUB</footer>
@@ -221,10 +247,30 @@ $('form').addEventListener('submit', function (ev) {
   if (address.length < 6) return showErr('請填寫完整寄件地址。');
   if (last5 && !/^\d{5}$/.test(last5)) return showErr('匯款帳號後 5 碼要是 5 位數字。');
 
-  var btn = $('submit'); btn.disabled = true; btn.textContent = '送出中…';
+  pending = { name: name, phone: phone, email: email, address: address, last5: last5, items: r.items };
+  var amt = 0;
+  $('mList').innerHTML = r.items.map(function (it) {
+    var sub = PRODUCTS[it.style].price * it.qty; amt += sub;
+    return '<tr><td><b>' + it.style + '</b><br><small>' + it.color + '・' + it.size + '</small></td><td class="r">× ' + it.qty + '</td><td class="r">' + money(sub) + '</td></tr>';
+  }).join('');
+  $('mTotal').textContent = money(amt);
+  $('mInfo').innerHTML = '';
+  [['姓名', name], ['手機', phone], ['Email', email], ['寄件地址', address]].forEach(function (kv) {
+    var line = document.createElement('div'); line.textContent = kv[0] + '：' + kv[1]; $('mInfo').appendChild(line);
+  });
+  $('mErr').classList.add('hide');
+  $('modal').classList.remove('hide');
+});
+
+var pending = null;
+$('mBack').addEventListener('click', function () { $('modal').classList.add('hide'); });
+$('mOk').addEventListener('click', function () {
+  if (!pending) return;
+  var p = pending, r = { items: p.items };
+  var ok = $('mOk'), back = $('mBack'); ok.disabled = true; back.disabled = true; ok.textContent = '送出中…';
   fetch(SCRIPT_URL, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'preorder', name: name, phone: phone, email: email, address: address, last5: last5, items: r.items })
+    body: JSON.stringify({ action: 'preorder', name: p.name, phone: p.phone, email: p.email, address: p.address, last5: p.last5, items: p.items })
   }).then(function (res) { return res.json(); }).then(function (d) {
     if (d.status !== 'ok') throw new Error(d.message || '送出失敗，請再試一次。');
     $('dId').textContent = d.id;
@@ -234,12 +280,14 @@ $('form').addEventListener('submit', function (ev) {
       return '<tr><td>' + it.style + '</td><td>' + it.color + '</td><td>' + it.size + '</td><td>× ' + it.qty + '</td><td>' + money(sub) + '</td></tr>';
     }).join('');
     $('dTotal').textContent = money(d.total || amt);
+    $('dEmail').textContent = p.email;
+    $('modal').classList.add('hide');
     $('form').classList.add('hide');
     $('done').classList.remove('hide');
     window.scrollTo(0, 0);
   }).catch(function (err) {
-    showErr(err.message || '送出失敗，請再試一次。');
-    btn.disabled = false; btn.textContent = '送出預購';
+    var e = $('mErr'); e.textContent = err.message || '送出失敗，請再試一次。'; e.classList.remove('hide');
+    ok.disabled = false; back.disabled = false; ok.textContent = '確認送出';
   });
 });
 </script>
