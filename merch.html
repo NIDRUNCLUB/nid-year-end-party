@@ -28,7 +28,10 @@ img{max-width:100%;display:block}
 .hero p{margin:12px 0 0;color:#E9DDC8}
 
 .pic{margin:-6px 0 0;background:#EFEFEF;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 var(--yellow)}
-.pic a{display:block}
+.pic a{display:block;position:relative}
+.pic img{display:block;width:100%}
+.tag{position:absolute;top:3%;transform:translateX(-50%);background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.3}
+.picnote{font-size:14px;margin:10px 4px 0;line-height:1.6}
 
 .card{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:20px;margin:22px 0}
 .card h2{margin:0 0 4px;font-size:21px;font-weight:900}
@@ -74,7 +77,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
 </header>
 
 <main class="wrap">
-  <div class="pic"><a href="merch-preorder.jpg" target="_blank" rel="noopener"><img src="merch-preorder.jpg" alt="NID RUN CLUB 十週年限定服飾：短袖燙印棉黑底黃字、短袖反光棉黑底灰字、彈性長袖黃色與黑色、跑步背心黃色與黑色" /></a></div>
+  <div class="pic"><a href="merch-preorder.jpg" target="_blank" rel="noopener"><img src="merch-preorder.jpg" alt="NID RUN CLUB 十週年限定服飾：短袖燙印棉黑底黃字、短袖反光棉黑底灰字、彈性長袖黃色與黑色、跑步背心黃色與黑色" /><span class="tag" style="left:20%">燙印棉・黃字</span><span class="tag" style="left:48%">反光棉・灰字</span></a></div>
+  <p class="picnote">上排左：<b>短袖（燙印棉）</b>黑底黃字 $700<br>上排中：<b>短袖（反光棉）</b>黑底灰字 $850</p>
 
   <form id="form" novalidate>
     <section class="card">
