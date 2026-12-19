@@ -126,8 +126,10 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
         <tr><td>帳號</td><td>7165-4022-7006</td></tr>
         <tr><td>應匯金額</td><td><b id="pay">選好商品後顯示</b></td></tr>
       </table>
-      <p class="paynote">匯款後，請私訊 <a href="https://page.line.me/eei8717i" target="_blank" rel="noopener"><b>NID 小編（官方 LINE）</b></a>告知<b>轉帳帳號末五碼</b> ✅</p>
-      <label class="f">匯款帳號後 5 碼 <small>（選填）</small><input id="last5" inputmode="numeric" maxlength="5" placeholder="例如 12345" /></label>
+      <p class="paynote">請<b>先匯款</b>，再填下面的<b>匯款日期</b>和<b>帳號後 5 碼</b>送出。對帳完成後，會寄 Email 通知你 ✅</p>
+      <label class="f">匯款日期 *<input id="payDate" type="date" /></label>
+      <label class="f">匯款帳號後 5 碼 *<input id="last5" inputmode="numeric" maxlength="5" placeholder="例如 12345" /></label>
+      <label class="f">備註 <small>（選填，例如：和家人一起匯款、分兩筆匯）</small><input id="note" maxlength="200" /></label>
     </section>
 
     <p class="err hide" id="err"></p>
@@ -138,8 +140,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
     <p class="big">預購完成！</p>
     <p>預購編號 <b id="dId"></b></p>
     <table id="dList"></table>
-    <p style="margin-top:12px">合計 <b id="dTotal"></b>，請匯款至江凱為 822 中國信託 7165-4022-7006。</p>
-    <p style="margin-top:8px">確認信已寄到 <b id="dEmail"></b>，匯款後請私訊 NID 小編（官方 LINE）告知<b>轉帳帳號後 5 碼</b>。</p>
+    <p style="margin-top:12px">合計 <b id="dTotal"></b></p>
+    <p style="margin-top:8px">確認信已寄到 <b id="dEmail"></b>。對帳完成後，會再寄一封「對帳完成」通知信給你。</p>
     <p class="sub" style="margin-top:14px">有問題請洽 NID 官方 LINE。</p>
   </section>
 
@@ -241,6 +243,7 @@ $('form').addEventListener('submit', function (ev) {
   $('err').classList.add('hide');
   var name = $('name').value.trim(), phone = $('phone').value.replace(/[\s-]/g, ''), email = $('email').value.trim();
   var address = $('address').value.trim(), last5 = $('last5').value.trim();
+  var payDate = $('payDate').value, note = $('note').value.trim();
   if (!name) return showErr('請填寫姓名。');
   if (!/^09\d{8}$/.test(phone)) return showErr('手機號碼格式不對（09 開頭共 10 碼）。');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('Email 格式不對。');
@@ -248,9 +251,10 @@ $('form').addEventListener('submit', function (ev) {
   if (!r.items.length) return showErr('請至少選一件商品。');
   if (r.bad) return showErr('第 ' + r.bad + ' 款的款式、顏色、尺寸、數量還沒選完。');
   if (address.length < 6) return showErr('請填寫完整寄件地址。');
-  if (last5 && !/^\d{5}$/.test(last5)) return showErr('匯款帳號後 5 碼要是 5 位數字。');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(payDate)) return showErr('請填寫匯款日期。');
+  if (!/^\d{5}$/.test(last5)) return showErr('請填寫匯款帳號後 5 碼（5 位數字）。');
 
-  pending = { name: name, phone: phone, email: email, address: address, last5: last5, items: r.items };
+  pending = { name: name, phone: phone, email: email, address: address, last5: last5, payDate: payDate, note: note, items: r.items };
   var amt = 0;
   $('mList').innerHTML = r.items.map(function (it) {
     var sub = PRODUCTS[it.style].price * it.qty; amt += sub;
@@ -258,7 +262,9 @@ $('form').addEventListener('submit', function (ev) {
   }).join('');
   $('mTotal').textContent = money(amt);
   $('mInfo').innerHTML = '';
-  [['姓名', name], ['手機', phone], ['Email', email], ['寄件地址', address]].forEach(function (kv) {
+  var pd = payDate.split('-');
+  [['姓名', name], ['手機', phone], ['Email', email], ['寄件地址', address],
+   ['匯款日期', Number(pd[1]) + '/' + Number(pd[2])], ['後五碼', last5]].concat(note ? [['備註', note]] : []).forEach(function (kv) {
     var line = document.createElement('div'); line.textContent = kv[0] + '：' + kv[1]; $('mInfo').appendChild(line);
   });
   $('mErr').classList.add('hide');
@@ -273,7 +279,7 @@ $('mOk').addEventListener('click', function () {
   var ok = $('mOk'), back = $('mBack'); ok.disabled = true; back.disabled = true; ok.textContent = '送出中…';
   fetch(SCRIPT_URL, {
     method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'preorder', name: p.name, phone: p.phone, email: p.email, address: p.address, last5: p.last5, items: p.items })
+    body: JSON.stringify({ action: 'preorder', name: p.name, phone: p.phone, email: p.email, address: p.address, last5: p.last5, payDate: p.payDate, note: p.note, items: p.items })
   }).then(function (res) { return res.json(); }).then(function (d) {
     if (d.status !== 'ok') throw new Error(d.message || '送出失敗，請再試一次。');
     $('dId').textContent = d.id;
