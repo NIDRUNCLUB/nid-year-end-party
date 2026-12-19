@@ -58,6 +58,8 @@ textarea{min-height:76px;resize:vertical}
 .submit{display:block;width:100%;margin:22px 0 0;padding:15px;border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font:inherit;font-size:18px;font-weight:900;box-shadow:5px 5px 0 var(--red);cursor:pointer}
 .submit[disabled]{opacity:.6;cursor:default}
 .err{color:var(--red);font-weight:700;margin:12px 0 0}
+.paynote{margin:12px 0 0;background:#FDB6D8;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.6}
+.paynote a{color:var(--ink)}
 .modal{position:fixed;inset:0;background:rgba(26,20,16,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .mbox{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--yellow);width:100%;max-width:460px;max-height:90vh;overflow:auto;padding:20px}
 .mbox h2{margin:0 0 10px;font-size:21px;font-weight:900}
@@ -124,6 +126,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
         <tr><td>帳號</td><td>7165-4022-7006</td></tr>
         <tr><td>應匯金額</td><td><b id="pay">選好商品後顯示</b></td></tr>
       </table>
+      <p class="paynote">匯款後，請私訊 <a href="https://page.line.me/eei8717i" target="_blank" rel="noopener"><b>NID 小編（官方 LINE）</b></a>告知<b>轉帳帳號末五碼</b> ✅</p>
       <label class="f">匯款帳號後 5 碼 <small>（選填）</small><input id="last5" inputmode="numeric" maxlength="5" placeholder="例如 12345" /></label>
     </section>
 
