@@ -27,11 +27,17 @@ img{max-width:100%;display:block}
 .hero h1 em{font-style:normal;color:var(--yellow)}
 .hero p{margin:12px 0 0;color:#E9DDC8}
 
-.pic{margin:-6px 0 0;background:#EFEFEF;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 var(--yellow)}
-.pic a{display:block;position:relative}
-.pic img{display:block;width:100%}
-.tag{position:absolute;top:3%;transform:translateX(-50%);background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.3}
-.picnote{font-size:14px;margin:10px 4px 0;line-height:1.6}
+.goods{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0 0}
+.good{background:var(--paper);border:3px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:4px 4px 0 var(--yellow)}
+.good a{display:block;background:#EFEFEF}
+.good img{width:100%}
+.good p{margin:0;padding:8px 10px 10px;font-size:14px;line-height:1.45}
+.good p b{display:block;font-size:15px}
+.good p span{color:var(--red);font-weight:900;font-size:16px}
+.gift{background:var(--yellow);border:2px solid var(--ink);border-radius:12px;padding:8px 12px;margin:12px 0 0;font-weight:700;font-size:15px}
+.addr{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}
+.addr .w2{grid-column:span 2}.addr .w3{grid-column:1/-1}
+.addr label.f{font-size:14px}
 
 .card{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:20px;margin:22px 0}
 .card h2{margin:0 0 4px;font-size:21px;font-weight:900}
@@ -88,13 +94,18 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
   <div class="wrap">
     <p class="eyebrow">NID RUN CLUB #10</p>
     <h1>十週年限定服飾<br><em>預購</em></h1>
-    <p>跑步背心・短袖・熱身長袖</p>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="pic"><a href="merch-preorder.jpg" target="_blank" rel="noopener"><img src="merch-preorder.jpg" alt="NID RUN CLUB 十週年限定服飾：短袖燙印棉黑底黃字、短袖反光棉黑底灰字、熱身長袖黃色與黑色、跑步背心黃色與黑色" /><span class="tag" style="left:20%">燙印棉・黃字</span><span class="tag" style="left:48%">反光棉・灰字</span></a></div>
-  <p class="picnote"><b>跑步背心</b> $850<br><b>熱身長袖</b> $1,100<br><b>短袖（反光棉）</b>黑底灰字 $850（上排中）<br><b>短袖（燙印棉）</b>黑底黃字 $700（上排左）</p>
+  <div class="goods">
+    <div class="good"><a href="merch/vest-yellow.jpg" target="_blank" rel="noopener"><img src="merch/vest-yellow.jpg" alt="跑步背心 黃色" /></a><p><b>跑步背心</b>黃色　<span>$850</span></p></div>
+    <div class="good"><a href="merch/vest-black.jpg" target="_blank" rel="noopener"><img src="merch/vest-black.jpg" alt="跑步背心 黑色" /></a><p><b>跑步背心</b>黑色　<span>$850</span></p></div>
+    <div class="good"><a href="merch/long-yellow.jpg" target="_blank" rel="noopener"><img src="merch/long-yellow.jpg" alt="熱身長袖 黃色" /></a><p><b>熱身長袖</b>黃色　<span>$1,100</span></p></div>
+    <div class="good"><a href="merch/long-black.jpg" target="_blank" rel="noopener"><img src="merch/long-black.jpg" alt="熱身長袖 黑色" /></a><p><b>熱身長袖</b>黑色　<span>$1,100</span></p></div>
+    <div class="good"><a href="merch/tee-reflect.jpg" target="_blank" rel="noopener"><img src="merch/tee-reflect.jpg" alt="短袖（反光棉） 黑底灰字" /></a><p><b>短袖（反光棉）</b>黑底灰字　<span>$850</span></p></div>
+    <div class="good"><a href="merch/tee-print.jpg" target="_blank" rel="noopener"><img src="merch/tee-print.jpg" alt="短袖（燙印棉） 黑底黃字" /></a><p><b>短袖（燙印棉）</b>黑底黃字　<span>$700</span></p></div>
+  </div>
 
   <form id="form" novalidate>
     <section class="card">
@@ -107,6 +118,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
     <section class="card">
       <h2>2. 選擇商品</h2>
       <p class="sub">可以加好幾件不同款式。全部免運寄送。</p>
+      <p class="gift">🎁 每滿 $2,500 送 NID 專屬跑帽 1 頂</p>
       <div id="items"></div>
       <button type="button" class="add" id="addItem">＋ 再加一款</button>
       <p class="sum" id="sum"></p>
@@ -114,7 +126,21 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
 
     <section class="card">
       <h2>3. 寄件地址</h2>
-      <label class="f">收件地址 *<textarea id="address" maxlength="200" placeholder="郵遞區號＋縣市＋完整地址"></textarea></label>
+      <div class="addr">
+        <label class="f">縣市 *<select id="aCity"><option value="">請選擇</option></select></label>
+        <label class="f w2">鄉鎮市區 *<select id="aDist" disabled><option value="">先選縣市</option></select></label>
+        <label class="f">里 <small>選填</small><input id="aLi" maxlength="10" placeholder="例如 大直" /></label>
+        <label class="f w2">路／街 *<select id="aRoad" disabled><option value="">先選鄉鎮市區</option></select></label>
+        <label class="f w3 hide" id="aRoadOwnBox">路／街名稱 *<input id="aRoadOwn" maxlength="30" placeholder="例如 中山北路" /></label>
+        <label class="f">段<select id="aSec"><option value="">無</option></select></label>
+        <label class="f">巷<input id="aLane" inputmode="numeric" maxlength="6" /></label>
+        <label class="f">弄<input id="aAlley" inputmode="numeric" maxlength="6" /></label>
+        <label class="f">號 *<input id="aNo" inputmode="numeric" maxlength="6" /></label>
+        <label class="f">之<input id="aNo2" inputmode="numeric" maxlength="4" placeholder="幾之幾" /></label>
+        <label class="f">樓<input id="aFloor" inputmode="numeric" maxlength="4" /></label>
+        <label class="f w3">其他補充 <small>選填，例如 室號、大樓名稱</small><input id="aMore" maxlength="60" /></label>
+      </div>
+      <p class="sub" style="margin:12px 0 0">寄件地址：<b id="aPreview">（填完會顯示在這裡）</b></p>
     </section>
 
     <section class="card">
@@ -170,6 +196,8 @@ var PRODUCTS = {
   '短袖（燙印棉）': { price: 700,  colors: ['黑底黃字'],     sizes: TEE }
 };
 function money(n) { return '$' + n.toLocaleString('en-US'); }
+var CAP_EVERY = 2500, CAP_NAME = 'NID 專屬跑帽（贈品）';   // 每滿 $2,500 送 1 頂（後台 PRE_CAP_EVERY 要同步）
+function caps(amount) { return Math.floor(amount / CAP_EVERY); }
 
 function $(id) { return document.getElementById(id); }
 function opts(list, ph) {
@@ -216,7 +244,8 @@ function refresh() {
     total += q;
     if (p) amount += p.price * q;
   });
-  $('sum').textContent = total ? '共 ' + total + ' 件，合計 ' + money(amount) : '';
+  var c = caps(amount);
+  $('sum').textContent = total ? '共 ' + total + ' 件，合計 ' + money(amount) + (c ? '　🎁 送跑帽 ' + c + ' 頂' : '') : '';
   $('pay').textContent = amount ? money(amount) : '選好商品後顯示';
 }
 
@@ -235,6 +264,50 @@ function readItems() {
 
 function showErr(msg) { var e = $('err'); e.textContent = msg; e.classList.remove('hide'); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
+/* ── 寄件地址：縣市 → 鄉鎮市區 → 路名（內政部全國路名資料 115 年版） ── */
+var ROADS = null, OWN = '__own__';
+var SEC = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+$('aSec').innerHTML = '<option value="">無</option>' + SEC.map(function (v) { return '<option value="' + v + '段">' + v + '段</option>'; }).join('');
+fetch('merch/roads.json').then(function (r) { return r.json(); }).then(function (d) {
+  ROADS = d;
+  $('aCity').innerHTML = '<option value="">請選擇</option>' + Object.keys(d).map(function (c) { return '<option>' + c + '</option>'; }).join('');
+}).catch(function () {
+  $('aCity').innerHTML = '<option value="">載入失敗，請重新整理</option>';
+});
+function roadOwn(on) { $('aRoadOwnBox').classList.toggle('hide', !on); }
+$('aCity').addEventListener('change', function () {
+  var ds = ROADS && ROADS[this.value] ? Object.keys(ROADS[this.value]) : [];
+  $('aDist').innerHTML = '<option value="">' + (ds.length ? '請選擇' : '先選縣市') + '</option>' + ds.map(function (v) { return '<option>' + v + '</option>'; }).join('');
+  $('aDist').disabled = !ds.length;
+  $('aRoad').innerHTML = '<option value="">先選鄉鎮市區</option>'; $('aRoad').disabled = true; roadOwn(false);
+  addrPreview();
+});
+$('aDist').addEventListener('change', function () {
+  var rs = (ROADS && ROADS[$('aCity').value] && ROADS[$('aCity').value][this.value]) || [];
+  if (!this.value) { $('aRoad').innerHTML = '<option value="">先選鄉鎮市區</option>'; $('aRoad').disabled = true; roadOwn(false); addrPreview(); return; }
+  $('aRoad').innerHTML = '<option value="">請選擇</option>' + rs.map(function (v) { return '<option>' + v + '</option>'; }).join('') +
+    '<option value="' + OWN + '">找不到，自己輸入</option>';
+  $('aRoad').disabled = false;
+  if (!rs.length) $('aRoad').value = OWN;
+  roadOwn($('aRoad').value === OWN);
+  addrPreview();
+});
+$('aRoad').addEventListener('change', function () { roadOwn(this.value === OWN); addrPreview(); });
+['aLi', 'aRoadOwn', 'aSec', 'aLane', 'aAlley', 'aNo', 'aNo2', 'aFloor', 'aMore'].forEach(function (id) {
+  $(id).addEventListener('input', addrPreview); $(id).addEventListener('change', addrPreview);
+});
+function v(id) { return $(id).value.trim(); }
+function readAddr() {
+  var road = $('aRoad').value === OWN ? v('aRoadOwn') : $('aRoad').value;
+  var li = v('aLi'), no = v('aNo'), no2 = v('aNo2'), fl = v('aFloor');
+  if (li && !/[里村]$/.test(li)) li += '里';
+  var s = $('aCity').value + $('aDist').value + li + road + $('aSec').value +
+    (v('aLane') ? v('aLane') + '巷' : '') + (v('aAlley') ? v('aAlley') + '弄' : '') +
+    (no ? no + (no2 ? '之' + no2 : '') + '號' : '') + (fl ? fl + '樓' : '') + (v('aMore') ? ' ' + v('aMore') : '');
+  return { text: s, city: $('aCity').value, dist: $('aDist').value, road: road, no: no };
+}
+function addrPreview() { var a = readAddr(); $('aPreview').textContent = a.text || '（填完會顯示在這裡）'; }
+
 $('addItem').addEventListener('click', addItem);
 addItem();
 
@@ -242,7 +315,7 @@ $('form').addEventListener('submit', function (ev) {
   ev.preventDefault();
   $('err').classList.add('hide');
   var name = $('name').value.trim(), phone = $('phone').value.replace(/[\s-]/g, ''), email = $('email').value.trim();
-  var address = $('address').value.trim(), last5 = $('last5').value.trim();
+  var ad = readAddr(), address = ad.text, last5 = $('last5').value.trim();
   var payDate = $('payDate').value, note = $('note').value.trim();
   if (!name) return showErr('請填寫姓名。');
   if (!/^09\d{8}$/.test(phone)) return showErr('手機號碼格式不對（09 開頭共 10 碼）。');
@@ -250,7 +323,9 @@ $('form').addEventListener('submit', function (ev) {
   var r = readItems();
   if (!r.items.length) return showErr('請至少選一件商品。');
   if (r.bad) return showErr('第 ' + r.bad + ' 款的款式、顏色、尺寸、數量還沒選完。');
-  if (address.length < 6) return showErr('請填寫完整寄件地址。');
+  if (!ad.city || !ad.dist) return showErr('請選擇寄件地址的縣市和鄉鎮市區。');
+  if (!ad.road) return showErr('請選擇或填寫寄件地址的路／街。');
+  if (!ad.no) return showErr('請填寫寄件地址的門牌號碼。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(payDate)) return showErr('請填寫匯款日期。');
   if (!/^\d{5}$/.test(last5)) return showErr('請填寫匯款帳號後 5 碼（5 位數字）。');
 
@@ -260,6 +335,7 @@ $('form').addEventListener('submit', function (ev) {
     var sub = PRODUCTS[it.style].price * it.qty; amt += sub;
     return '<tr><td><b>' + it.style + '</b><br><small>' + it.color + '・' + it.size + '</small></td><td class="r">× ' + it.qty + '</td><td class="r">' + money(sub) + '</td></tr>';
   }).join('');
+  if (caps(amt)) $('mList').innerHTML += '<tr><td><b>🎁 ' + CAP_NAME + '</b><br><small>每滿 $2,500 送 1 頂</small></td><td class="r">× ' + caps(amt) + '</td><td class="r">$0</td></tr>';
   $('mTotal').textContent = money(amt);
   $('mInfo').innerHTML = '';
   var pd = payDate.split('-');
@@ -288,6 +364,8 @@ $('mOk').addEventListener('click', function () {
       var sub = PRODUCTS[it.style].price * it.qty; amt += sub;
       return '<tr><td>' + it.style + '</td><td>' + it.color + '</td><td>' + it.size + '</td><td>× ' + it.qty + '</td><td>' + money(sub) + '</td></tr>';
     }).join('');
+    var dc = caps(d.total || amt);
+    if (dc) $('dList').innerHTML += '<tr><td colspan="3">🎁 ' + CAP_NAME + '</td><td>× ' + dc + '</td><td>$0</td></tr>';
     $('dTotal').textContent = money(d.total || amt);
     $('dEmail').textContent = p.email;
     $('modal').classList.add('hide');
