@@ -213,7 +213,9 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab[data-tab]'), functi
 });
 
 /* ── 名單與獎品 ── */
-function usedPids() { var u = {}; D.log.forEach(function (x) { u[x.pid] = 1; }); return u; }
+// 一般抽獎和押注 adidas 各算各的：一般抽獎抽過（得獎／不在場）的人，押中教練後仍可抽 adidas，反之亦然
+function isCoachNo(no) { return D.coachPrize.some(function (p) { return String(p.no) === String(no); }); }
+function usedPids(coach) { var u = {}; D.log.forEach(function (x) { if (isCoachNo(x.no) === !!coach) u[x.pid] = 1; }); return u; }
 function pool() { var u = usedPids(); return D.people.filter(function (p) { return p.draw && !u[p.pid]; }); }   // 一般抽獎限學員（含 Base+）、教練本人；好夥伴、攜伴不抽（資格由後台 DRAW_ROLES 決定）
 function prizeByRow(row) { return D.prizes.concat(D.coachPrize).filter(function (p) { return p.row === row; })[0]; }
 function nextPrize() { var p = D.prizes.filter(function (x) { return x.status !== '已抽出'; })[0]; return p ? p.row : null; }
@@ -308,8 +310,9 @@ function roll(list, rollerId, whoId, actId, row) {
 function saveRaw(row, person, result) {
   return post({ action: 'drawsave', row: row, pid: person.pid, name: person.name, result: result }).then(function (d) {
     if (d.status !== 'ok') { toast(d.message || '寫入失敗'); return false; }
-    D.log.push({ pid: person.pid, name: person.name, result: result, no: '', prize: '' });
-    if (result === '得獎') { var p = prizeByRow(row); p.status = '已抽出'; p.winner = person.name; p.wid = person.id; }
+    var p = prizeByRow(row);
+    D.log.push({ pid: person.pid, name: person.name, result: result, no: p ? p.no : '', prize: p ? p.prize : '' });
+    if (result === '得獎') { p.status = '已抽出'; p.winner = person.name; p.wid = person.id; }
     return true;
   }, function () { toast('連線失敗，請再按一次'); return false; });
 }
@@ -410,7 +413,7 @@ function rowIsMain(row) { return D.prizes.some(function (p) { return p.row === r
 /* ── 押注教練 ── */
 var qrMade = false;
 function coachPool() {
-  var u = usedPids(), ok = {};
+  var u = usedPids(true), ok = {};
   D.vote.votes.forEach(function (v) { if (v.coach === vWinner) ok[v.pid] = 1; });
   return D.people.filter(function (p) { return ok[p.pid] && !u[p.pid]; });
 }
