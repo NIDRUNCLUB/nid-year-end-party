@@ -129,8 +129,9 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 36px}
       <div class="addr">
         <label class="f">縣市 *<select id="aCity"><option value="">請選擇</option></select></label>
         <label class="f w2">鄉鎮市區 *<select id="aDist" disabled><option value="">先選縣市</option></select></label>
+        <label class="f">郵遞區號 *<input id="aZip" inputmode="numeric" maxlength="6" placeholder="選區後自動帶" /></label>
         <label class="f">里 <small>選填</small><input id="aLi" maxlength="10" placeholder="例如 大直" /></label>
-        <label class="f w2">路／街 *<select id="aRoad" disabled><option value="">先選鄉鎮市區</option></select></label>
+        <label class="f w3">路／街 *<select id="aRoad" disabled><option value="">先選鄉鎮市區</option></select></label>
         <label class="f w3 hide" id="aRoadOwnBox">路／街名稱 *<input id="aRoadOwn" maxlength="30" placeholder="例如 中山北路" /></label>
         <label class="f">段<select id="aSec"><option value="">無</option></select></label>
         <label class="f">巷<input id="aLane" inputmode="numeric" maxlength="6" /></label>
@@ -265,7 +266,8 @@ function readItems() {
 function showErr(msg) { var e = $('err'); e.textContent = msg; e.classList.remove('hide'); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
 /* ── 寄件地址：縣市 → 鄉鎮市區 → 路名（內政部全國路名資料 115 年版） ── */
-var ROADS = null, OWN = '__own__';
+var ROADS = null, ZIPS = {}, OWN = '__own__';
+fetch('merch/zip.json').then(function (r) { return r.json(); }).then(function (d) { ZIPS = d; }).catch(function () {});
 var SEC = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 $('aSec').innerHTML = '<option value="">無</option>' + SEC.map(function (v) { return '<option value="' + v + '段">' + v + '段</option>'; }).join('');
 fetch('merch/roads.json').then(function (r) { return r.json(); }).then(function (d) {
@@ -280,10 +282,12 @@ $('aCity').addEventListener('change', function () {
   $('aDist').innerHTML = '<option value="">' + (ds.length ? '請選擇' : '先選縣市') + '</option>' + ds.map(function (v) { return '<option>' + v + '</option>'; }).join('');
   $('aDist').disabled = !ds.length;
   $('aRoad').innerHTML = '<option value="">先選鄉鎮市區</option>'; $('aRoad').disabled = true; roadOwn(false);
+  $('aZip').value = '';
   addrPreview();
 });
 $('aDist').addEventListener('change', function () {
   var rs = (ROADS && ROADS[$('aCity').value] && ROADS[$('aCity').value][this.value]) || [];
+  $('aZip').value = ZIPS[$('aCity').value + this.value] || '';
   if (!this.value) { $('aRoad').innerHTML = '<option value="">先選鄉鎮市區</option>'; $('aRoad').disabled = true; roadOwn(false); addrPreview(); return; }
   $('aRoad').innerHTML = '<option value="">請選擇</option>' + rs.map(function (v) { return '<option>' + v + '</option>'; }).join('') +
     '<option value="' + OWN + '">找不到，自己輸入</option>';
@@ -293,7 +297,7 @@ $('aDist').addEventListener('change', function () {
   addrPreview();
 });
 $('aRoad').addEventListener('change', function () { roadOwn(this.value === OWN); addrPreview(); });
-['aLi', 'aRoadOwn', 'aSec', 'aLane', 'aAlley', 'aNo', 'aNo2', 'aFloor', 'aMore'].forEach(function (id) {
+['aZip', 'aLi', 'aRoadOwn', 'aSec', 'aLane', 'aAlley', 'aNo', 'aNo2', 'aFloor', 'aMore'].forEach(function (id) {
   $(id).addEventListener('input', addrPreview); $(id).addEventListener('change', addrPreview);
 });
 function v(id) { return $(id).value.trim(); }
@@ -301,10 +305,11 @@ function readAddr() {
   var road = $('aRoad').value === OWN ? v('aRoadOwn') : $('aRoad').value;
   var li = v('aLi'), no = v('aNo'), no2 = v('aNo2'), fl = v('aFloor');
   if (li && !/[里村]$/.test(li)) li += '里';
-  var s = $('aCity').value + $('aDist').value + li + road + $('aSec').value +
+  var zip = v('aZip');
+  var s = (zip ? zip + ' ' : '') + $('aCity').value + $('aDist').value + li + road + $('aSec').value +
     (v('aLane') ? v('aLane') + '巷' : '') + (v('aAlley') ? v('aAlley') + '弄' : '') +
     (no ? no + (no2 ? '之' + no2 : '') + '號' : '') + (fl ? fl + '樓' : '') + (v('aMore') ? ' ' + v('aMore') : '');
-  return { text: s, city: $('aCity').value, dist: $('aDist').value, road: road, no: no };
+  return { text: s, zip: zip, city: $('aCity').value, dist: $('aDist').value, road: road, no: no };
 }
 function addrPreview() { var a = readAddr(); $('aPreview').textContent = a.text || '（填完會顯示在這裡）'; }
 
@@ -324,6 +329,7 @@ $('form').addEventListener('submit', function (ev) {
   if (!r.items.length) return showErr('請至少選一件商品。');
   if (r.bad) return showErr('第 ' + r.bad + ' 款的款式、顏色、尺寸、數量還沒選完。');
   if (!ad.city || !ad.dist) return showErr('請選擇寄件地址的縣市和鄉鎮市區。');
+  if (!/^\d{3}(\d{2,3})?$/.test(ad.zip)) return showErr('郵遞區號請填 3 碼、5 碼或 6 碼數字。');
   if (!ad.road) return showErr('請選擇或填寫寄件地址的路／街。');
   if (!ad.no) return showErr('請填寫寄件地址的門牌號碼。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(payDate)) return showErr('請填寫匯款日期。');
