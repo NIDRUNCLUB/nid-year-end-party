@@ -22,7 +22,7 @@ header{background:var(--ink);color:var(--cream);padding:28px 0 30px;text-align:c
 h1{font-size:34px;font-weight:900;margin:0;line-height:1.25}
 h1 em{font-style:normal;color:var(--yellow)}
 .lead{margin:10px 0 0;font-size:15px;color:#E9DFC9}
-main{padding:22px 0 60px}
+main.wrap{padding:28px 16px 60px}
 .card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:18px;margin:0 0 16px}
 .step{font-family:var(--disp);letter-spacing:.2em;font-size:12px;color:var(--red);margin:0 0 2px}
 .card h2{font-size:20px;font-weight:900;margin:0 0 12px}
@@ -52,6 +52,13 @@ input[type=tel]:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .done h2{font-size:24px;margin:10px 0 6px}
 .done p{margin:0;color:var(--ink3)}
 .hide{display:none!important}
+.live{display:grid;gap:8px;margin:12px 0 0;text-align:left}
+.lv{display:grid;grid-template-columns:5.5em 1fr 3.2em;align-items:center;gap:8px;font-weight:700}
+.lv .bar{height:14px;border-radius:999px;background:#F1E9CF;overflow:hidden}
+.lv .bar i{display:block;height:100%;background:var(--yellow);border-right:2px solid var(--ink)}
+.lv.me{color:var(--red)}
+.lv .c{text-align:right}
+.livet{font-size:13px;color:var(--mute);margin:8px 0 0;text-align:center}
 .rules{font-size:14px;color:var(--ink3);margin:0;padding-left:20px}
 .rules li{margin:2px 0}
 .overlay{position:fixed;inset:0;background:rgba(26,20,16,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
@@ -102,7 +109,7 @@ input[type=tel]:focus{outline:3px solid var(--yellow);outline-offset:1px}
     <div class="card">
       <ul class="rules">
         <li>每人只有一票，押注後不能更改</li>
-        <li>教練不能下注</li>
+        <li>限學員本人押注，教練、好夥伴、攜伴不能下注</li>
         <li>贏的教練揭曉後，從押中的人當中抽出 adidas 跑鞋</li>
       </ul>
     </div>
@@ -168,12 +175,14 @@ $('findBtn').onclick = function () {
     msg('m1', '');
     S.phone = ph; S.pid = ''; S.pname = '';
     $('names').innerHTML = d.people.map(function (p) {
-      var note = p.coach ? '教練不能下注' : p.voted ? '已押注' : (p.guest ? '攜伴' : '');
+      var note = p.coach ? (p.why || '不能下注') : p.voted ? '已押注' : (p.guest ? '攜伴' : '');
       return '<button class="name" data-pid="' + esc(p.pid) + '" data-name="' + esc(p.name) + '"' + (p.coach || p.voted ? ' disabled' : '') + '>' +
         esc(p.name) + (note ? '<small>' + note + '</small>' : '') + '</button>';
     }).join('');
     var open = d.people.filter(function (p) { return !p.coach && !p.voted; });
-    msg('m2', open.length ? '' : '這筆報名的人都已經押過了', 'info');
+    var votedAny = d.people.some(function (p) { return p.voted; });
+    msg('m2', open.length ? '' : (votedAny ? '這筆報名的人都已經押過了' : '這筆報名沒有可以押注的人（押注只限學員本人）'), 'info');
+    if (!open.length && votedAny) { $('m2').insertAdjacentHTML('beforeend', '<div class="live" id="live2"></div><p class="livet">目前票數・每 5 秒自動更新</p>'); startLive('live2'); }
     Array.prototype.forEach.call(document.querySelectorAll('.name'), function (b) {
       b.onclick = function () {
         if (b.disabled) return;
@@ -184,7 +193,7 @@ $('findBtn').onclick = function () {
       };
     });
     $('s2').classList.remove('hide');
-    if (d.people.some(function (p) { return p.coach; })) {   // 教練不能押，但可以停在教練照片區看看
+    if (d.people.some(function (p) { return p.why === '教練不能下注'; })) {   // 教練不能押，但可以停在教練照片區看看
       $('s3').classList.remove('hide'); $('voteBtn').disabled = true;
       msg('m3', '教練不能下注，可以看看大家的照片 😊', 'info');
       if (!open.length) $('s3').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -207,10 +216,29 @@ $('cYes').onclick = function () {
     $('flow').classList.add('hide');
     $('done').innerHTML = '<div class="big">🎯</div><h2>押注成功！</h2><p><b>' + esc(d.name) + '</b> 押了 <b>' + esc(d.coach) + '</b> 教練</p>' +
       '<p style="margin-top:8px">等教練比完，押中就有機會抽中 adidas 跑鞋</p>' +
+      '<h3 style="margin:22px 0 0;font-size:18px">目前票數</h3><div class="live" id="live"></div><p class="livet">每 5 秒自動更新</p>' +
       '<button class="btn ghost" style="margin-top:18px" onclick="location.reload()">幫同行的人押注</button>';
     $('done').classList.remove('hide');
+    S.mine = S.coach; startLive('live');
   }).catch(function () { $('cYes').disabled = false; $('confirm').classList.add('hide'); msg('m3', '連線失敗，請再試一次'); });
 };
+
+/* 押完後：各教練目前票數，每 5 秒更新 */
+var liveTimer = null;
+function startLive(el) {
+  function tick() {
+    fetch(SCRIPT_URL + '?action=tally&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.status !== 'ok' || !$(el)) return;
+      var max = 1; S.coaches.forEach(function (c) { max = Math.max(max, d.tally[c.no] || 0); });
+      $(el).innerHTML = S.coaches.map(function (c) {
+        var n = d.tally[c.no] || 0;
+        return '<div class="lv' + (S.mine === c.no ? ' me' : '') + '"><span>' + esc(c.name) + (S.mine === c.no ? ' ✓' : '') + '</span>' +
+          '<div class="bar"><i style="width:' + Math.round(n / max * 100) + '%"></i></div><span class="c">' + n + ' 票</span></div>';
+      }).join('') + '<p class="livet" style="margin:4px 0 0">共 ' + d.total + ' 票' + (d.state === 'ended' ? '・押注已截止' : '') + '</p>';
+    }).catch(function () {});
+  }
+  clearInterval(liveTimer); tick(); liveTimer = setInterval(tick, 5000);
+}
 
 load();
 </script>
