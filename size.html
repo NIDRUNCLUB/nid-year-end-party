@@ -71,7 +71,7 @@ input[type=tel]:focus{outline:3px solid var(--yellow);outline-offset:1px}
   <div class="card">
     <ul class="rules">
       <li>限抽中十週年服飾的本人登記</li>
-      <li>登記後還可以回來改</li>
+      <li>每件只能登記一次，送出後不能更改；要修改請找工作人員</li>
       <li>衣服會在尾牙後統一發放</li>
     </ul>
   </div>
@@ -107,19 +107,25 @@ $('findBtn').onclick = function () {
 
 function render() {
   $('items').innerHTML = S.items.map(function (it, i) {
-    var p = S.pick[it.row];
+    var p = S.pick[it.row], done = !!(it.style && it.size);
+    if (done) return '<div class="card" data-row="' + it.row + '">' +
+      '<p class="step">' + (S.items.length > 1 ? '第 ' + (i + 1) + ' 件' : '已登記') + '</p>' +
+      '<h2>' + esc(it.winner) + ' 抽中：' + esc(it.type) + '</h2>' +
+      '<p class="prize">' + esc(it.no) + ' 號・' + esc(it.prize) + '</p>' +
+      '<span class="saved">已登記：' + esc(it.style) + '・' + esc(it.size) + '</span>' +
+      '<p style="margin:0;font-size:14px;color:var(--mute)">送出後不能更改，要修改請找工作人員。衣服尾牙後發放。</p>' +
+      '<div class="m"></div></div>';
     return '<div class="card" data-row="' + it.row + '">' +
       '<p class="step">STEP 2' + (S.items.length > 1 ? '・第 ' + (i + 1) + ' 件' : '') + '</p>' +
       '<h2>' + esc(it.winner) + ' 抽中：' + esc(it.type) + '</h2>' +
       '<p class="prize">' + esc(it.no) + ' 號・' + esc(it.prize) + '</p>' +
-      (it.style && it.size ? '<span class="saved">已登記：' + esc(it.style) + '・' + esc(it.size) + '</span>' : '') +
       '<span class="lbl">款式</span><div class="opts">' + it.styles.map(function (s) {
         return '<button class="opt' + (p.style === s ? ' on' : '') + '" data-k="style" data-v="' + esc(s) + '">' + esc(s) + '</button>';
       }).join('') + '</div>' +
       '<span class="lbl">尺寸</span><div class="opts">' + it.sizes.map(function (s) {
         return '<button class="opt sz' + (p.size === s ? ' on' : '') + '" data-k="size" data-v="' + esc(s) + '">' + esc(s) + '</button>';
       }).join('') + '</div>' +
-      '<button class="btn save"' + (p.style && p.size ? '' : ' disabled') + '>' + (it.style ? '更新登記' : '送出登記') + '</button>' +
+      '<button class="btn save"' + (p.style && p.size ? '' : ' disabled') + '>送出登記</button>' +
       '<div class="m"></div></div>';
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('#items .card'), function (card) {
@@ -127,13 +133,14 @@ function render() {
     Array.prototype.forEach.call(card.querySelectorAll('.opt'), function (b) {
       b.onclick = function () { S.pick[row][b.getAttribute('data-k')] = b.getAttribute('data-v'); render(); };
     });
-    card.querySelector('.save').onclick = function () { save(row, card); };
+    var sv = card.querySelector('.save'); if (sv) sv.onclick = function () { save(row, card); };
   });
 }
 
 function save(row, card) {
   var p = S.pick[row], btn = card.querySelector('.save'), m = card.querySelector('.m');
   if (!p.style || !p.size) return;
+  if (!confirm('確定登記「' + p.style + '・' + p.size + '」？\n送出後不能更改。')) return;
   btn.disabled = true; m.innerHTML = '<div class="msg info">送出中…</div>';
   post({ action: 'sizesave', phone: S.phone, row: row, style: p.style, size: p.size }).then(function (d) {
     if (d.status !== 'ok') { btn.disabled = false; m.innerHTML = '<div class="msg err">' + esc(d.message || '登記失敗') + '</div>'; return; }
