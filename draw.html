@@ -172,7 +172,7 @@ var rolling = false;
 var vWinner = '';
 var batch = null;
 // 三個階段（依獎品編號）
-var STAGES = [{ n: 1, name: '第一階段', from: 1, to: 32 }, { n: 2, name: '第二階段', from: 33, to: 54 }, { n: 3, name: '第三階段', from: 55, to: 79 }];
+var STAGES = [{ n: 1, name: '第一階段', from: 1, to: 27 }, { n: 2, name: '第二階段', from: 28, to: 54 }, { n: 3, name: '第三階段', from: 55, to: 79 }];
 function stageOf(p) { var no = Number(p.no); for (var i = 0; i < STAGES.length; i++) if (no <= STAGES[i].to) return STAGES[i]; return STAGES[STAGES.length - 1]; }
 var stageOk = 0;         // 主持人已經開始的階段        // 同品項一次抽：{ prizes:[], picks:[], saved:0 }
 
