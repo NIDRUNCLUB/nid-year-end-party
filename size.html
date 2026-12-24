@@ -99,7 +99,7 @@ $('findBtn').onclick = function () {
     if (d.status !== 'ok') return msg('m1', d.message || '查詢失敗');
     msg('m1', '');
     S.phone = ph; S.items = d.items; S.pick = {};
-    d.items.forEach(function (it) { S.pick[it.row] = { style: it.style, size: it.size }; });
+    d.items.forEach(function (it) { S.pick[it.row] = { style: it.style || (it.styles.length === 1 ? it.styles[0] : ''), size: it.size }; });
     render();
     $('items').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }).catch(function () { $('findBtn').disabled = false; msg('m1', '連線失敗，請再試一次'); });
@@ -119,7 +119,7 @@ function render() {
       '<p class="step">STEP 2' + (S.items.length > 1 ? '・第 ' + (i + 1) + ' 件' : '') + '</p>' +
       '<h2>' + esc(it.winner) + ' 抽中：' + esc(it.type) + '</h2>' +
       '<p class="prize">' + esc(it.no) + ' 號・' + esc(it.prize) + '</p>' +
-      '<span class="lbl">款式</span><div class="opts">' + it.styles.map(function (s) {
+      '<span class="lbl">款式' + (it.styles.length === 1 ? '（依抽中的獎項）' : '') + '</span><div class="opts">' + it.styles.map(function (s) {
         return '<button class="opt' + (p.style === s ? ' on' : '') + '" data-k="style" data-v="' + esc(s) + '">' + esc(s) + '</button>';
       }).join('') + '</div>' +
       '<span class="lbl">尺寸</span><div class="opts">' + it.sizes.map(function (s) {
