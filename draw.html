@@ -159,6 +159,7 @@ button{font:inherit;cursor:pointer}
       <h3 style="margin-top:20px">遊戲獎得主（現場頒發後填）</h3>
       <div id="gList"></div>
       <datalist id="gNames"></datalist>
+      <div id="shoeBox" class="hide" style="margin-top:20px;text-align:center"><h3>adidas 跑鞋得主登記</h3><div id="sqr" style="display:inline-block;background:#fff;padding:10px;border-radius:12px"></div><p class="small" style="margin:8px 0 0">得主掃 QR Code，輸入報名手機，填尺碼和收件地址</p></div>
     </aside>
   </div>
 </div>
@@ -166,6 +167,8 @@ button{font:inherit;cursor:pointer}
 <script>
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypoZM-w1l9oeMdo1AC9MkNxppXk5pHuxoUWfF3CFxqJ_b9ZgjCrbwaRx2xi76b-fZWig/exec";
 var VOTE_URL = "https://nidrunclub.github.io/nid-year-end-party/vote.html";
+var SHOE_URL = "https://nidrunclub.github.io/nid-year-end-party/shoe.html";
+var shoeQrMade = false;
 var $ = function (id) { return document.getElementById(id); };
 var KEY = '';
 var D = null;            // drawdata
@@ -190,6 +193,9 @@ function rnd(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return 
 /* ── 遊戲獎得主（現場頒發，不抽獎；填了之後得主可用跑鞋登記頁） ── */
 function renderGames() {
   var g = D.games || [];
+  var anyShoe = g.some(function (x) { return x.winner; }) || D.coachPrize.some(function (p) { return p.status === '已抽出'; });   // 有 adidas 得主就顯示登記 QR
+  $('shoeBox').classList.toggle('hide', !anyShoe);
+  if (anyShoe && !shoeQrMade && window.QRCode) { new QRCode($('sqr'), { text: SHOE_URL, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M }); shoeQrMade = true; }
   function opts(f) { return D.people.filter(f).map(function (p) { return '<option value="' + esc(p.name + '（' + p.id + '）') + '">'; }).join(''); }
   $('gNames').innerHTML = opts(function (p) { return !p.guest; });
   $('gList').innerHTML = g.length ? g.map(function (x) {
