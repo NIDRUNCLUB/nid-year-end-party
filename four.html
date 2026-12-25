@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NID 2026 尾牙｜連續四期報名學員</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1A1410;--cream:#FFF9E0;--yellow:#FADF4B;--pink:#FDB6D8;--mute:#C9BBA8;
+--disp:"Anton","Noto Sans TC",Arial,sans-serif;--body:"Noto Sans TC",-apple-system,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--cream);font-family:var(--body);overflow:hidden;cursor:default}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.box{width:min(100vw,177.78vh);height:min(56.25vw,100vh);position:relative;padding:4.5% 5% 6%}
+.u{font-size:min(1vw,1.778vh)}
+.slide{position:absolute;inset:0;overflow:hidden;padding:4.5em 5em 6em;display:flex;flex-direction:column;opacity:0;transform:translateY(1.5em);transition:opacity .7s,transform .7s;pointer-events:none}
+.slide.on{opacity:1;transform:none}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-size:1.6em;letter-spacing:.25em;color:var(--yellow);font-weight:700}
+.top b{font-family:var(--disp);letter-spacing:.08em;font-weight:400}
+/* title */
+.t{justify-content:center;align-items:center;text-align:center}
+.t .k{font-size:2.2em;letter-spacing:.5em;color:var(--yellow);font-weight:700;margin-bottom:1.2em}
+.t h1{font-size:7.2em;font-weight:900;line-height:1.15}
+.t h1 span{color:var(--yellow)}
+.t .sub{font-size:2.6em;margin-top:.8em;color:var(--mute);font-weight:500}
+.t .num{margin-top:.15em;font-family:var(--disp);font-size:13em;line-height:1;color:var(--yellow)}
+.t .num small{font-family:var(--body);font-size:.22em;font-weight:900;color:var(--cream);margin-left:.3em}
+/* names */
+.grid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.6em;margin-top:1.6em;overflow:hidden}
+.grid.two{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:2.2em 4em}
+.cls h2{font-size:2.3em;font-weight:900;color:var(--ink);background:var(--yellow);display:inline-block;padding:.15em .7em;border-radius:.4em;margin-bottom:.7em}
+.names{display:flex;flex-wrap:wrap;gap:.5em 1.6em}
+.names span{font-weight:900;line-height:1.3;white-space:nowrap}
+/* all */
+.all .names{justify-content:center;gap:.4em 1.4em}
+.all .names span{font-weight:700}
+.all h1{text-align:center;font-size:4.6em;font-weight:900;margin:1.2em 0 .9em}
+.all h1 span{color:var(--yellow)}
+.dots{position:fixed;left:0;right:0;bottom:2.2vh;display:flex;justify-content:center;gap:.8vw}
+.dots i{width:.7vw;height:.7vw;min-width:8px;min-height:8px;border-radius:50%;background:#4a3f36;transition:background .3s}
+.dots i.on{background:var(--yellow)}
+.hint{position:fixed;right:1.5vw;bottom:2vh;font-size:12px;color:#6b5f55;transition:opacity .6s}
+.foot{position:absolute;left:5em;bottom:2.6em;font-size:1.5em;color:var(--mute);letter-spacing:.2em}
+</style></head><body>
+<div class="stage"><div class="box u" id="box"></div></div>
+<div class="dots" id="dots"></div>
+<div class="hint" id="hint">← → 換頁｜空白鍵 暫停／播放｜F 全螢幕</div>
+<script>
+const D={"slides": [[["週一中正初階跑步班", ["洪以哲", "蔡欣哲"]], ["週一北田跑步班", ["林正強", "蔡爾成", "顏若芳"]], ["週一大同初階跑步班", ["劉湘蓉", "吳宜庭", "趙育萱", "黃靜姿"]], ["週二中正初階跑步班", ["朱佑傑", "李盈瑩", "柯羽治", "王藝蓁"]], ["週二板一初階跑步班", ["廖威智", "林修平", "江耿宏", "陳宣辰"]], ["週三內湖跑步班", ["沈柏翰"]]], [["週三北田初階跑步班", ["吳欣純", "曾姝蓉", "林布莉姬", "林建晟", "汪慧娟", "莊惟安", "謝宗意", "郭奕均"]], ["週三北田早跑班", ["李郁瑩"]], ["週三北田跑步班", ["劉凱榮", "吳東霖", "張育芳", "洪淳于", "謝榕", "陳珮呈"]], ["週三板一跑步班", ["林鼎晃", "蕭廷蓁", "黃俊傑"]]], [["週四內湖初階跑步班", ["向惠賢", "吳羿萱", "徐嘉珮", "曾悅生", "陳姵羽", "黃靖博"]], ["週四北田初階跑步班", ["楊和馨", "胡育瑋", "謝孟辰", "顧曉玲"]], ["週四大同跑步班", ["李佩珊", "林冠羽"]], ["週五內湖初階跑步班", ["劉料君"]]], [["週五新莊跑步班", ["劉巧雯", "吳至鵬", "張明仁", "張雅玲", "曾智煒", "林佳蓁", "林芳如", "柯孟君", "楊惠卿", "蔡毓庭", "郭上禎", "鄭彤薰", "鄭郁瀞", "金宴葶", "陳如郁", "陳宜佳", "駱俊馳", "黃彥彰", "黃純瑤"]]], [["週五板二初階跑步班", ["徐晨雯", "曾式瑩", "李昶緯", "楊博丞", "王怡文", "葛庭安", "陳峯信"]]], [["週六汐止早跑班", ["何凱凌", "呂惠華", "徐啟華", "施伶蓁", "林益伶", "柯育銘", "楊玫玲", "蕭凱仁", "蘇克群", "許瑞祥", "鄭誠竣", "陳禮福", "雷鈴"]], ["週日北田早跑班", ["梁淑芬", "陳孟秀", "陳柏良", "陳淑賢", "高慧君"]]]], "total": 93};
+const box=document.getElementById('box'),dots=document.getElementById('dots');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let html='';
+html+=`<section class="slide t"><div class="k">NID RUN CLUB · 2026 YEAR-END PARTY</div><h1>2026 <span>連續四期</span>報名學員</h1><div class="sub">四期都報名，謝謝你們陪 NID 跑完一整年</div><div class="num">${D.total}<small>位</small></div></section>`;
+D.slides.forEach((s,i)=>{
+  const n=s.reduce((a,g)=>a+g[1].length,0);
+  const fs=n<=10?5.2:n<=15?4.6:n<=20?4.1:3.7;
+  html+=`<section class="slide"><div class="top"><span>2026 連續四期報名學員</span><b>${i+1} / ${D.slides.length}</b></div><div class="grid${s.length>=5?' two':''}">`+
+   s.map(g=>`<div class="cls"><h2>${esc(g[0])}</h2><div class="names" style="font-size:${fs}em">${g[1].map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`).join('')+
+   `</div></section>`;
+});
+const all=D.slides.flatMap(s=>s.flatMap(g=>g[1]));
+html+=`<section class="slide all"><h1>謝謝這 <span>${D.total}</span> 位，一起跑完 2026 的四期</h1><div class="names" style="font-size:2.35em">${all.map(x=>`<span>${esc(x)}</span>`).join('')}</div></section>`;
+box.innerHTML=html;
+const S=[...box.querySelectorAll('.slide')];
+dots.innerHTML=S.map(()=>'<i></i>').join('');const DI=[...dots.children];
+let cur=0,play=true,timer;
+function show(i){cur=(i+S.length)%S.length;S.forEach((e,j)=>e.classList.toggle('on',j===cur));DI.forEach((e,j)=>e.classList.toggle('on',j===cur));sched();}
+function sched(){clearTimeout(timer);if(!play)return;const last=cur===S.length-1;if(last)return;timer=setTimeout(()=>show(cur+1),cur===0?6000:8000);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'){show(cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(cur-1)}
+  else if(e.key===' '){e.preventDefault();play=!play;sched()}
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(e.key==='Home'){show(0)}else if(e.key==='End'){show(S.length-1)}
+});
+document.addEventListener('click',e=>{show(cur+1)});
+let ht;document.addEventListener('mousemove',()=>{const h=document.getElementById('hint');h.style.opacity=1;document.body.style.cursor='default';clearTimeout(ht);ht=setTimeout(()=>{h.style.opacity=0;document.body.style.cursor='none'},2500)});
+setTimeout(()=>document.getElementById('hint').style.opacity=0,4000);
+function fit(){S.forEach(sec=>{const ns=[...sec.querySelectorAll('.names')];if(!ns.length)return;ns.forEach(n=>{n.style.fontSize=n.dataset.fs||(n.dataset.fs=n.style.fontSize)});let k=1;const tgt=sec.querySelector('.grid')||sec;const over=()=>sec.scrollHeight>sec.clientHeight+1||(tgt!==sec&&tgt.scrollHeight>tgt.clientHeight+1);let g=0;while(over()&&k>0.4&&g++<60){k-=0.03;ns.forEach(n=>n.style.fontSize='calc('+n.dataset.fs+' * '+k.toFixed(2)+')');sec.querySelectorAll('.cls h2').forEach(h=>h.style.fontSize=(2.3*Math.max(k,0.7)).toFixed(2)+'em')}})}
+document.fonts&&document.fonts.ready.then(fit);window.addEventListener('resize',fit);fit();
+show(0);
+</script></body></html>
