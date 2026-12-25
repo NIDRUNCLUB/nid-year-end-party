@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NID 2026 尾牙｜adidas 跑鞋寄送登記</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1410; --ink3:#3A2E26; --yellow:#FADF4B; --red:#D7372B; --cream:#FFF9E0; --pink:#FDB6D8;
+  --mute:#6b5f55; --green:#1F8A4C;
+  --disp:"Anton","Noto Sans TC",Arial,sans-serif;
+  --body:"Noto Sans TC",-apple-system,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{background:var(--ink);color:var(--cream);padding:28px 0 30px;text-align:center}
+.eyebrow{font-family:var(--disp);letter-spacing:.3em;font-size:13px;color:var(--yellow);margin:0 0 4px}
+h1{font-size:32px;font-weight:900;margin:0;line-height:1.25}
+h1 em{font-style:normal;color:var(--yellow)}
+.lead{margin:10px 0 0;font-size:15px;color:#E9DFC9}
+main.wrap{padding:28px 16px 60px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:18px;margin:0 0 16px}
+.step{font-family:var(--disp);letter-spacing:.2em;font-size:12px;color:var(--red);margin:0 0 2px}
+.card h2{font-size:20px;font-weight:900;margin:0 0 12px}
+label,.lbl{font-weight:700;font-size:14px;display:block;margin:0 0 6px}
+input[type=tel]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);letter-spacing:.05em}
+input[type=tel]:focus{outline:3px solid var(--yellow);outline-offset:1px}
+.btn{display:block;width:100%;border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font:inherit;font-weight:900;font-size:18px;padding:14px;margin:14px 0 0;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.prize{font-size:13px;color:var(--mute);margin:-8px 0 12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.opt{border:2px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-weight:700;font-size:16px;padding:9px 14px;cursor:pointer;color:var(--ink)}
+.opt.on{background:var(--yellow);box-shadow:3px 3px 0 var(--ink)}
+.opt.sz{min-width:3.4em;text-align:center}
+.saved{display:inline-block;background:#DDF3E4;color:var(--green);font-weight:900;font-size:13px;border-radius:999px;padding:2px 10px;margin:0 0 10px}
+.msg{border-radius:12px;padding:12px 14px;font-weight:700;font-size:15px;margin:12px 0 0}
+.msg.err{background:#FFE1DC;color:#8E1F14}
+.msg.info{background:var(--pink)}
+.msg.ok{background:#DDF3E4;color:var(--green)}
+.rules{font-size:14px;color:var(--ink3);margin:0;padding-left:20px}
+.rules li{margin:2px 0}
+.hide{display:none!important}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:17px;padding:11px 13px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);margin:0 0 14px;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--yellow);outline-offset:1px}
+.me{background:var(--cream);border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:15px}
+.me div{display:flex;gap:10px;word-break:break-all}.me b{min-width:3.6em;color:var(--mute);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">NID 2026 尾牙・押注教練獎</p>
+    <h1>adidas 跑鞋<em>寄送登記</em></h1>
+    <p class="lead">抽中 adidas 跑鞋的人，在這裡填尺碼和收件資料</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card" id="s1">
+    <p class="step">STEP 1</p>
+    <h2>輸入報名時填的手機</h2>
+    <label for="phone">手機號碼</label>
+    <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxx" maxlength="12" />
+    <button class="btn" id="findBtn">查詢</button>
+    <div id="m1"></div>
+  </div>
+
+  <div class="card hide" id="s2">
+    <p class="step">STEP 2</p>
+    <h2 id="title"></h2>
+    <p class="prize" id="prize"></p>
+    <span class="lbl">報名資料</span>
+    <div class="me" id="me"></div>
+    <span class="lbl">鞋款</span><div class="opts" id="gender"></div>
+    <span class="lbl">尺碼制度</span><div class="opts" id="sys"></div>
+    <label for="size">鞋子尺碼</label>
+    <select id="size"><option value="">請先選尺碼制度</option></select>
+    <label for="rname">收件人</label>
+    <input id="rname" type="text" maxlength="30" autocomplete="name" />
+    <label for="rphone">收件電話</label>
+    <input id="rphone" type="tel" inputmode="numeric" maxlength="12" autocomplete="tel" placeholder="09xxxxxxxx" />
+    <label for="addr">收件地址</label>
+    <textarea id="addr" maxlength="200" autocomplete="street-address" placeholder="郵遞區號＋縣市＋區＋路街＋號＋樓"></textarea>
+    <button class="btn" id="saveBtn">送出登記</button>
+    <div id="m2"></div>
+  </div>
+
+  <div class="card">
+    <ul class="rules">
+      <li>限抽中 adidas 跑鞋的本人登記</li>
+      <li>鞋子會寄送到府</li>
+    </ul>
+  </div>
+</main>
+
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypoZM-w1l9oeMdo1AC9MkNxppXk5pHuxoUWfF3CFxqJ_b9ZgjCrbwaRx2xi76b-fZWig/exec";
+var $ = function (id) { return document.getElementById(id); };
+var S = { phone: '', info: null, opts: null, gender: '', sys: '' };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function msg(el, text, kind) { $(el).innerHTML = text ? '<div class="msg ' + (kind || 'err') + '">' + esc(text) + '</div>' : ''; }
+function post(body) {
+  return fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); });
+}
+
+$('findBtn').onclick = function () {
+  var ph = $('phone').value.replace(/\D/g, '');
+  if (ph.length < 9) return msg('m1', '請輸入完整的手機號碼');
+  msg('m1', '查詢中…', 'info'); $('findBtn').disabled = true; $('s2').classList.add('hide');
+  post({ action: 'shoelookup', phone: ph }).then(function (d) {
+    $('findBtn').disabled = false;
+    if (d.status === 'none') return msg('m1', d.message, 'info');
+    if (d.status !== 'ok') return msg('m1', d.message || '查詢失敗');
+    msg('m1', ''); msg('m2', '');
+    S.phone = ph; S.info = d.info; S.opts = d.opts;
+    fill();
+    $('s2').classList.remove('hide');
+    $('s2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }).catch(function () { $('findBtn').disabled = false; msg('m1', '連線失敗，請再試一次'); });
+};
+
+function opts(el, list, key) {
+  $(el).innerHTML = list.map(function (v) { return '<button class="opt' + (S[key] === v ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('');
+  Array.prototype.forEach.call($(el).querySelectorAll('.opt'), function (b) {
+    b.onclick = function () {
+      var was = S[key]; S[key] = b.getAttribute('data-v'); opts(el, list, key);
+      if (key === 'sys' && was !== S[key]) sizes('');
+    };
+  });
+}
+function sizes(cur) {
+  var list = S.sys ? S.opts.sizes[S.sys] : [];
+  $('size').innerHTML = '<option value="">' + (S.sys ? '請選尺碼（' + esc(S.sys) + '）' : '請先選尺碼制度') + '</option>' +
+    list.map(function (v) { return '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+}
+function fill() {
+  var i = S.info;
+  $('title').textContent = '恭喜 ' + i.name + ' 抽中 adidas 跑鞋';
+  $('prize').textContent = i.no + ' 號・' + i.prize;
+  $('me').innerHTML = '<div><b>姓名</b>' + esc(i.name) + '</div><div><b>手機</b>' + esc(i.phone) + '</div><div><b>Email</b>' + esc(i.email) + '</div>';
+  S.gender = i.gender; S.sys = i.sys;
+  opts('gender', S.opts.genders, 'gender');
+  opts('sys', S.opts.systems, 'sys');
+  sizes(i.size);
+  $('rname').value = i.rname || i.name;
+  $('rphone').value = i.rphone || i.phone;
+  $('addr').value = i.addr;
+  if (i.time) msg('m2', '已登記（' + i.time + '）：' + i.gender + '・' + i.sys + ' ' + i.size + '。要修改可以改完再送出一次。', 'ok');
+}
+
+$('saveBtn').onclick = function () {
+  var b = { action: 'shoesave', phone: S.phone, gender: S.gender, sys: S.sys, size: $('size').value,
+            rname: $('rname').value.trim(), rphone: $('rphone').value.replace(/\D/g, ''), addr: $('addr').value.trim() };
+  if (!b.gender) return msg('m2', '請選男款或女款');
+  if (!b.sys) return msg('m2', '請選尺碼制度');
+  if (!b.size) return msg('m2', '請選鞋子尺碼');
+  if (!b.rname) return msg('m2', '請填收件人');
+  if (b.rphone.length < 9) return msg('m2', '請填收件電話');
+  if (b.addr.length < 8) return msg('m2', '請填完整的收件地址');
+  if (!confirm('確認送出？\n' + b.gender + '・' + b.sys + ' ' + b.size + '\n收件人：' + b.rname + '　' + b.rphone + '\n地址：' + b.addr)) return;
+  $('saveBtn').disabled = true; msg('m2', '送出中…', 'info');
+  post(b).then(function (d) {
+    $('saveBtn').disabled = false;
+    if (d.status !== 'ok') return msg('m2', d.message || '登記失敗');
+    S.info = d.info;
+    msg('m2', '登記完成：' + d.info.gender + '・' + d.info.sys + ' ' + d.info.size + '，鞋子會寄到 ' + d.info.addr, 'ok');
+  }).catch(function () { $('saveBtn').disabled = false; msg('m2', '連線失敗，請再試一次'); });
+};
+</script>
+</body>
+</html>
