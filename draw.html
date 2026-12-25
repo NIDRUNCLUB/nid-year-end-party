@@ -282,9 +282,10 @@ function renderUndo() {
   var box = $('undoMain'), x = D ? lastMainLog() : null;
   var busy = rolling || $('ok_actMain') || $('bOk') || (batch && !$('bNext'));
   if (!x || busy) { box.innerHTML = ''; return; }
-  box.innerHTML = '<button id="undoBtn">↩ 回上一步：取消「' + esc(x.no) + ' 號｜' + esc(x.name) + '｜' + esc(x.result) + '」</button>';
+  var all = D.log.filter(function (y) { return String(y.no) === String(x.no); });
+  box.innerHTML = '<button id="undoBtn">↩ 回上一步：' + esc(x.no) + ' 號「' + esc(x.prize) + '」整個重抽</button>';
   $('undoBtn').onclick = function () {
-    if (!confirm('確定取消上一筆抽獎紀錄？\n\n' + x.no + ' 號 ' + x.prize + '\n' + x.name + '（' + x.result + '）\n\n' + (x.result === '得獎' ? '這份獎品會改回「未抽出」，可以重新抽。' : '這個人會回到抽獎名單。'))) return;
+    if (!confirm('確定 ' + x.no + ' 號「' + x.prize + '」整個重抽？\n\n會取消這份獎品的 ' + all.length + ' 筆紀錄：\n' + all.map(function (y) { return '・' + y.name + '（' + y.result + '）'; }).join('\n') + '\n\n這些人都會回到抽獎名單，這份獎品改回「未抽出」。')) return;
     $('undoBtn').disabled = true;
     post({ action: 'drawundo', pid: x.pid }).then(function (d) {
       if (d.status !== 'ok') { toast(d.message || '回復失敗'); $('undoBtn').disabled = false; return; }
@@ -292,7 +293,7 @@ function renderUndo() {
       $('batch').classList.add('hide'); $('batch').innerHTML = '';
       $('roller').classList.remove('hide', 'win'); $('roller').textContent = '準備抽獎'; $('who').textContent = '';
       if (d.row) cur = d.row;
-      toast('已取消：' + d.no + ' 號 ' + d.name + '（' + d.result + '）');
+      toast(d.no + ' 號已重置，可以重新抽（取消 ' + d.count + ' 筆紀錄）');
       load().catch(function (e) { toast(e.message); });
     }, function () { toast('連線失敗，請再按一次'); $('undoBtn').disabled = false; });
   };
