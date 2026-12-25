@@ -49,6 +49,9 @@ button{font:inherit;cursor:pointer}
 .btn{border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font-weight:900;font-size:22px;padding:16px 44px;box-shadow:5px 5px 0 var(--red)}
 .btn:active{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--red)}
 .btn.alt{background:transparent;color:var(--cream);border:2px solid var(--mute);box-shadow:none;font-size:18px;padding:12px 28px}
+.undo{text-align:center;margin:18px 0 0}
+.undo button{background:transparent;color:var(--mute);border:1px dashed var(--mute);border-radius:999px;font-size:15px;padding:8px 20px;cursor:pointer}
+.undo button:hover{color:var(--cream);border-color:var(--cream)}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
 .counts{margin:22px 0 0;color:var(--mute);font-size:15px}
 
@@ -125,6 +128,7 @@ button{font:inherit;cursor:pointer}
       <p class="who" id="who"></p>
       <div class="batch hide" id="batch"></div>
       <div class="actions" id="actMain"></div>
+      <div class="undo" id="undoMain"></div>
       <p class="counts" id="counts"></p>
     </div>
     <aside class="side">
@@ -224,6 +228,7 @@ function load() {
     if (d.status !== 'ok') throw new Error(d.message || '讀取失敗');
     D = d; vWinner = d.vote.winner || vWinner;
     if (!cur || !prizeByRow(cur) || prizeByRow(cur).status === '已抽出') cur = nextPrize();
+    if (cur && stageOk && stageOf(prizeByRow(cur)).n < stageOk) stageOk = stageOf(prizeByRow(cur)).n;   // 回上一步回到前一階段
     if (!stageOk && cur) stageOk = stageOf(prizeByRow(cur)).n;
     renderMain(); renderCoach(); renderGames();
   });
@@ -272,7 +277,29 @@ function groupFrom(row) {
 }
 function detail(p) { return [p.id, p.guest ? p.host + ' 的攜伴' : p.cls, /^\d+$/.test(p.table) ? '第 ' + p.table + ' 桌' : ''].filter(String).join('｜'); }
 
+function lastMainLog() { var l = D.log.filter(function (x) { return !isCoachNo(x.no); }); return l[l.length - 1]; }
+function renderUndo() {
+  var box = $('undoMain'), x = D ? lastMainLog() : null;
+  var busy = rolling || $('ok_actMain') || $('bOk') || (batch && !$('bNext'));
+  if (!x || busy) { box.innerHTML = ''; return; }
+  box.innerHTML = '<button id="undoBtn">↩ 回上一步：取消「' + esc(x.no) + ' 號｜' + esc(x.name) + '｜' + esc(x.result) + '」</button>';
+  $('undoBtn').onclick = function () {
+    if (!confirm('確定取消上一筆抽獎紀錄？\n\n' + x.no + ' 號 ' + x.prize + '\n' + x.name + '（' + x.result + '）\n\n' + (x.result === '得獎' ? '這份獎品會改回「未抽出」，可以重新抽。' : '這個人會回到抽獎名單。'))) return;
+    $('undoBtn').disabled = true;
+    post({ action: 'drawundo', pid: x.pid }).then(function (d) {
+      if (d.status !== 'ok') { toast(d.message || '回復失敗'); $('undoBtn').disabled = false; return; }
+      pick = null; batch = null;
+      $('batch').classList.add('hide'); $('batch').innerHTML = '';
+      $('roller').classList.remove('hide', 'win'); $('roller').textContent = '準備抽獎'; $('who').textContent = '';
+      if (d.row) cur = d.row;
+      toast('已取消：' + d.no + ' 號 ' + d.name + '（' + d.result + '）');
+      load().catch(function (e) { toast(e.message); });
+    }, function () { toast('連線失敗，請再按一次'); $('undoBtn').disabled = false; });
+  };
+}
+
 function renderMain() {
+  setTimeout(renderUndo, 0);
   var p = cur ? prizeByRow(cur) : null;
   var st = p ? stageOf(p) : null;
   var hold = !!(st && st.n > stageOk && !batch && !pick && !rolling);   // 上一階段抽完，等主持人按開始
