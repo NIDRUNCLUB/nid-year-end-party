@@ -153,6 +153,7 @@ button{font:inherit;cursor:pointer}
     <aside class="side">
       <h3>主辦操作</h3>
       <p class="small" style="margin:0">押注一直開放，掃 QR Code 就能押。比賽結束後，點選贏的教練，再按「抽出 adidas 跑鞋」。</p>
+      <p class="small" style="margin:8px 0 0">防呆：點教練會先跳出確認；按錯的話，在抽出 adidas 之前按「回上一動：取消贏的教練」就能重選（教練遊戲獎得主會一起取消）。adidas 抽出後就不能再改贏的教練。</p>
       <h3 style="margin-top:20px">押注獎品</h3>
       <ul class="pl" id="vPrize"></ul>
       <h3 style="margin-top:20px">遊戲獎得主（現場頒發後填）</h3>
@@ -194,7 +195,8 @@ function renderGames() {
   $('gList').innerHTML = g.length ? g.map(function (x) {
     if (x.cat.indexOf('教練') >= 0)   // 教練遊戲獎：點選贏的教練後自動帶入，不用填
       return '<div class="gi"><b>' + esc(x.cat) + '｜' + esc(x.sponsor) + '</b><div class="w">' + (x.winner ? '得主：' + esc(x.winner) : '尚未選出') + '</div><p class="small" style="margin:4px 0 0">點選上方贏的教練後自動帶入，不用填</p></div>';
-    return '<div class="gi" data-row="' + x.row + '"><b>' + esc(x.cat) + '｜' + esc(x.sponsor) + '</b><div class="w">' + (x.winner ? '得主：' + esc(x.winner) : '尚未填得主') + '</div>' +
+    if (x.winner) return '<div class="gi"><b>' + esc(x.cat) + '｜' + esc(x.sponsor) + '</b><div class="w">得主：' + esc(x.winner) + '</div></div>';   // 選出後不再出現輸入格
+    return '<div class="gi" data-row="' + x.row + '"><b>' + esc(x.cat) + '｜' + esc(x.sponsor) + '</b><div class="w">尚未填得主</div>' +
       '<input list="gNames" placeholder="輸入姓名，從清單選"><button class="btn alt">儲存得主</button></div>';
   }).join('') : '<p class="small">抽獎獎品分頁沒有遊戲獎</p>';
   Array.prototype.forEach.call(document.querySelectorAll('#gList .gi[data-row]'), function (el) {
@@ -321,7 +323,8 @@ function roll(list, rollerId, whoId, actId, row) {
     el.textContent = win.name; el.classList.add('win'); $(whoId).textContent = detail(win);
     rolling = false; pick = win;
     $(actId).innerHTML = '<button class="btn" id="ok_' + actId + '">確認得獎</button><button class="btn alt" id="no_' + actId + '">不在場，重抽</button>';
-    $('ok_' + actId).onclick = function () { save(row, win, '得獎', function () { $(actId).innerHTML = '<button class="btn" id="nx_' + actId + '">下一個</button>'; $('nx_' + actId).onclick = function () { pick = null; el.textContent = '準備抽獎'; el.classList.remove('win'); $(whoId).textContent = ''; if (actId === 'actMain') { cur = nextPrize(); renderMain(); } else renderCoach(); }; }); };
+    $('ok_' + actId).onclick = function () { save(row, win, '得獎', function () { if (actId === 'actCoach') { pick = null; $(actId).innerHTML = ''; load().catch(function () {}); return; }   // 押注 adidas 只有一份：抽出後不用「下一個」
+      $(actId).innerHTML = '<button class="btn" id="nx_' + actId + '">下一個</button>'; $('nx_' + actId).onclick = function () { pick = null; el.textContent = '準備抽獎'; el.classList.remove('win'); $(whoId).textContent = ''; if (actId === 'actMain') { cur = nextPrize(); renderMain(); } else renderCoach(); }; }); };
     $('no_' + actId).onclick = function () {
       save(row, win, '不在場', function () {
         pick = null;
@@ -456,6 +459,7 @@ function renderCoach() {
   Array.prototype.forEach.call(document.querySelectorAll('.cc'), function (b) {
     b.onclick = function () {
       if (rolling || pick) return;
+      if (D.coachPrize.some(function (p) { return p.status === '已抽出'; })) return toast('adidas 已經抽出，不能再改贏的教練');
       var c = v.coaches.filter(function (x) { return x.no === b.dataset.no; })[0];
       if (!confirm('確定贏的是「' + c.name + '」教練？')) return;
       post({ action: 'votewinner', coach: c.no }).then(function (d) {
@@ -473,8 +477,16 @@ function renderCoach() {
   var open = D.coachPrize.filter(function (p) { return p.status !== '已抽出'; })[0];
   if (vWinner && open) {
     var n = coachPool().length;
-    $('actCoach').innerHTML = '<button class="btn" id="vGo"' + (n ? '' : ' disabled') + '>抽出 ' + esc(open.prize) + '（押中 ' + n + ' 人）</button>';
+    $('actCoach').innerHTML = '<button class="btn" id="vGo"' + (n ? '' : ' disabled') + '>抽出 ' + esc(open.prize) + '（押中 ' + n + ' 人）</button><button class="btn alt" id="vUndo">回上一動：取消贏的教練</button>';
     $('vGo').onclick = function () { roll(coachPool(), 'vRoller', 'vWho', 'actCoach', open.row); };
+    $('vUndo').onclick = function () {   // 按錯教練：抽 adidas 之前可以取消，教練遊戲獎得主也一起清掉
+      if (!confirm('取消贏的教練，回到還沒選的狀態？')) return;
+      post({ action: 'votewinner', coach: '' }).then(function (d) {
+        if (d.status !== 'ok') return toast(d.message || '取消失敗');
+        vWinner = ''; D.vote.winner = ''; renderCoach(); toast('已取消，請重新點選贏的教練');
+        load().catch(function () {});
+      });
+    };
   } else $('actCoach').innerHTML = '';
 }
 Array.prototype.forEach.call(document.querySelectorAll('[data-state]'), function (b) {
