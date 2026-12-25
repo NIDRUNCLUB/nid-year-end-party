@@ -148,12 +148,7 @@ button{font:inherit;cursor:pointer}
     </div>
     <aside class="side">
       <h3>主辦操作</h3>
-      <div style="display:grid;gap:8px">
-        <button class="btn alt" data-state="open">開放押注</button>
-        <button class="btn alt" data-state="ended">截止押注</button>
-        <button class="btn alt" data-state="closed">改回未開放</button>
-      </div>
-      <p class="small" style="margin:14px 0 0">截止後，點選贏的教練，再按「抽出 adidas 跑鞋」。</p>
+      <p class="small" style="margin:0">押注一直開放，掃 QR Code 就能押。比賽結束後，點選贏的教練，再按「抽出 adidas 跑鞋」。</p>
       <h3 style="margin-top:20px">押注獎品</h3>
       <ul class="pl" id="vPrize"></ul>
     </aside>
@@ -430,12 +425,12 @@ function renderCoach() {
   Array.prototype.forEach.call(document.querySelectorAll('.cc'), function (b) {
     b.onclick = function () {
       if (rolling || pick) return;
-      if (v.state !== 'ended') return toast('請先截止押注，再選贏的教練');
       var c = v.coaches.filter(function (x) { return x.no === b.dataset.no; })[0];
       if (!confirm('確定贏的是「' + c.name + '」教練？')) return;
       post({ action: 'votewinner', coach: c.no }).then(function (d) {
         if (d.status !== 'ok') return toast(d.message || '儲存失敗');
         vWinner = c.no; D.vote.winner = c.no; renderCoach();
+        load().catch(function () {});   // 抓最新押注名單再抽
       });
     };
   });
@@ -445,7 +440,7 @@ function renderCoach() {
   }).join('') || '<li class="done">抽獎獎品分頁沒有 adidas 獎品</li>';
   if (pick || rolling) return;
   var open = D.coachPrize.filter(function (p) { return p.status !== '已抽出'; })[0];
-  if (vWinner && open && v.state === 'ended') {
+  if (vWinner && open) {
     var n = coachPool().length;
     $('actCoach').innerHTML = '<button class="btn" id="vGo"' + (n ? '' : ' disabled') + '>抽出 ' + esc(open.prize) + '（押中 ' + n + ' 人）</button>';
     $('vGo').onclick = function () { roll(coachPool(), 'vRoller', 'vWho', 'actCoach', open.row); };
