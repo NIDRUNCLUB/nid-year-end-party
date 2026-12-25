@@ -158,6 +158,7 @@ button{font:inherit;cursor:pointer}
       <h3 style="margin-top:20px">遊戲獎得主（現場頒發後填）</h3>
       <div id="gList"></div>
       <datalist id="gNames"></datalist>
+      <datalist id="gCoach"></datalist>
     </aside>
   </div>
 </div>
@@ -189,10 +190,12 @@ function rnd(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return 
 /* ── 遊戲獎得主（現場頒發，不抽獎；填了之後得主可用跑鞋登記頁） ── */
 function renderGames() {
   var g = D.games || [];
-  $('gNames').innerHTML = D.people.filter(function (p) { return !p.guest; }).map(function (p) { return '<option value="' + esc(p.name + '（' + p.id + '）') + '">'; }).join('');
+  function opts(f) { return D.people.filter(f).map(function (p) { return '<option value="' + esc(p.name + '（' + p.id + '）') + '">'; }).join(''); }
+  $('gNames').innerHTML = opts(function (p) { return !p.guest; });
+  $('gCoach').innerHTML = opts(function (p) { return !p.guest && p.role === '教練'; });   // 教練遊戲獎只列教練
   $('gList').innerHTML = g.length ? g.map(function (x) {
     return '<div class="gi" data-row="' + x.row + '"><b>' + esc(x.cat) + '｜' + esc(x.sponsor) + '</b><div class="w">' + (x.winner ? '得主：' + esc(x.winner) : '尚未填得主') + '</div>' +
-      '<input list="gNames" placeholder="輸入姓名，從清單選"><button class="btn alt">儲存得主</button></div>';
+      (x.cat.indexOf('教練') >= 0 ? '<input list="gCoach" placeholder="輸入教練姓名，從清單選">' : '<input list="gNames" placeholder="輸入姓名，從清單選">') + '<button class="btn alt">儲存得主</button></div>';
   }).join('') : '<p class="small">抽獎獎品分頁沒有遊戲獎</p>';
   Array.prototype.forEach.call(document.querySelectorAll('#gList .gi'), function (el) {
     el.querySelector('button').onclick = function () {
