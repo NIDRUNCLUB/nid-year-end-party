@@ -62,6 +62,10 @@ button{font:inherit;cursor:pointer}
 .pl li b{display:block;font-size:15px}
 .pl li .w{color:var(--yellow)}
 .pl li.big b{color:var(--yellow)}
+.gi{background:rgba(255,255,255,.04);border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:14px}
+.gi b{display:block;font-size:15px}
+.gi .w{color:var(--yellow)}
+.gi input{width:100%;font:inherit;font-size:15px;padding:8px;border-radius:8px;border:2px solid var(--yellow);background:var(--ink);color:var(--cream);margin:6px 0}
 .pl li.sh{background:none;border:0;cursor:default;color:var(--yellow);font-weight:900;font-size:15px;padding:12px 4px 2px}
 
 /* 押注教練 */
@@ -151,6 +155,9 @@ button{font:inherit;cursor:pointer}
       <p class="small" style="margin:0">押注一直開放，掃 QR Code 就能押。比賽結束後，點選贏的教練，再按「抽出 adidas 跑鞋」。</p>
       <h3 style="margin-top:20px">押注獎品</h3>
       <ul class="pl" id="vPrize"></ul>
+      <h3 style="margin-top:20px">遊戲獎得主（現場頒發後填）</h3>
+      <div id="gList"></div>
+      <datalist id="gNames"></datalist>
     </aside>
   </div>
 </div>
@@ -179,6 +186,27 @@ function post(body) {
 }
 function rnd(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
 
+/* ── 遊戲獎得主（現場頒發，不抽獎；填了之後得主可用跑鞋登記頁） ── */
+function renderGames() {
+  var g = D.games || [];
+  $('gNames').innerHTML = D.people.filter(function (p) { return !p.guest; }).map(function (p) { return '<option value="' + esc(p.name + '（' + p.id + '）') + '">'; }).join('');
+  $('gList').innerHTML = g.length ? g.map(function (x) {
+    return '<div class="gi" data-row="' + x.row + '"><b>' + esc(x.cat) + '｜' + esc(x.sponsor) + '</b><div class="w">' + (x.winner ? '得主：' + esc(x.winner) : '尚未填得主') + '</div>' +
+      '<input list="gNames" placeholder="輸入姓名，從清單選"><button class="btn alt">儲存得主</button></div>';
+  }).join('') : '<p class="small">抽獎獎品分頁沒有遊戲獎</p>';
+  Array.prototype.forEach.call(document.querySelectorAll('#gList .gi'), function (el) {
+    el.querySelector('button').onclick = function () {
+      var v = el.querySelector('input').value.trim(), m = v.match(/（(W\d+)）$/);
+      if (!m) return toast('請從清單選人（姓名後面要有報名編號）');
+      if (!confirm('確定得主是「' + v + '」？')) return;
+      post({ action: 'gamewinner', row: el.dataset.row, pid: m[1] + '-0' }).then(function (d) {
+        if (d.status !== 'ok') return toast(d.message || '儲存失敗');
+        toast('已儲存得主'); load().catch(function () {});
+      });
+    };
+  });
+}
+
 /* ── 登入與讀資料 ── */
 function load() {
   return fetch(SCRIPT_URL + '?action=drawdata&key=' + encodeURIComponent(KEY)).then(function (r) { return r.json(); }).then(function (d) {
@@ -186,7 +214,7 @@ function load() {
     D = d; vWinner = d.vote.winner || vWinner;
     if (!cur || !prizeByRow(cur) || prizeByRow(cur).status === '已抽出') cur = nextPrize();
     if (!stageOk && cur) stageOk = stageOf(prizeByRow(cur)).n;
-    renderMain(); renderCoach();
+    renderMain(); renderCoach(); renderGames();
   });
 }
 $('loginBtn').onclick = function () {

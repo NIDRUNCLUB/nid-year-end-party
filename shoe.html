@@ -57,7 +57,7 @@ input:focus,textarea:focus,select:focus{outline:3px solid var(--yellow);outline-
   <div class="wrap">
     <p class="eyebrow">NID 2026 尾牙・押注教練獎</p>
     <h1>adidas 跑鞋<em>寄送登記</em></h1>
-    <p class="lead">抽中 adidas 跑鞋的人，在這裡填尺碼和收件資料</p>
+    <p class="lead">獲得 adidas 跑鞋的人，在這裡填尺碼和收件資料</p>
   </div>
 </header>
 
@@ -93,7 +93,7 @@ input:focus,textarea:focus,select:focus{outline:3px solid var(--yellow);outline-
 
   <div class="card">
     <ul class="rules">
-      <li>限抽中 adidas 跑鞋的本人登記</li>
+      <li>限獲得 adidas 跑鞋的本人登記（押注教練獎、遊戲獎）</li>
       <li>鞋子會寄送到府</li>
     </ul>
   </div>
@@ -143,8 +143,8 @@ function sizes(cur) {
 }
 function fill() {
   var i = S.info;
-  $('title').textContent = '恭喜 ' + i.name + ' 抽中 adidas 跑鞋';
-  $('prize').textContent = i.no + ' 號・' + i.prize;
+  $('title').textContent = '恭喜 ' + i.name + ' 獲得 adidas 跑鞋';
+  $('prize').textContent = (/^\d+$/.test(i.no) ? i.no + ' 號・' : '') + i.prize;
   $('me').innerHTML = '<div><b>姓名</b>' + esc(i.name) + '</div><div><b>手機</b>' + esc(i.phone) + '</div><div><b>Email</b>' + esc(i.email) + '</div>';
   S.gender = i.gender; S.sys = i.sys;
   opts('gender', S.opts.genders, 'gender');
@@ -157,7 +157,7 @@ function fill() {
 }
 
 $('saveBtn').onclick = function () {
-  var b = { action: 'shoesave', phone: S.phone, gender: S.gender, sys: S.sys, size: $('size').value,
+  var b = { action: 'shoesave', phone: S.phone, row: S.info.row, gender: S.gender, sys: S.sys, size: $('size').value,
             rname: $('rname').value.trim(), rphone: $('rphone').value.replace(/\D/g, ''), addr: $('addr').value.trim() };
   if (!b.gender) return msg('m2', '請選男款或女款');
   if (!b.sys) return msg('m2', '請選尺碼制度');
