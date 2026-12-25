@@ -29,6 +29,9 @@ main.wrap{padding:28px 16px 60px}
 label,.lbl{font-weight:700;font-size:14px;display:block;margin:0 0 6px}
 input[type=tel]{width:100%;font:inherit;font-size:20px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);letter-spacing:.05em}
 input[type=tel]:focus{outline:3px solid var(--yellow);outline-offset:1px}
+.ship input,.ship textarea{width:100%;font:inherit;font-size:17px;padding:11px 13px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);margin:0 0 14px;color:var(--ink);box-sizing:border-box;letter-spacing:0}
+.ship textarea{min-height:84px;resize:vertical}
+.ship input:focus,.ship textarea:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .btn{display:block;width:100%;border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font:inherit;font-weight:900;font-size:18px;padding:14px;margin:14px 0 0;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
 .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
@@ -52,7 +55,7 @@ input[type=tel]:focus{outline:3px solid var(--yellow);outline-offset:1px}
   <div class="wrap">
     <p class="eyebrow">NID 2026 尾牙</p>
     <h1>十週年服飾<em>尺寸登記</em></h1>
-    <p class="lead">抽中十週年服飾的人，在這裡選款式和尺寸</p>
+    <p class="lead">抽中十週年服飾的人，在這裡選款式、尺寸，填收件資料</p>
   </div>
 </header>
 
@@ -72,7 +75,7 @@ input[type=tel]:focus{outline:3px solid var(--yellow);outline-offset:1px}
     <ul class="rules">
       <li>限抽中十週年服飾的本人登記</li>
       <li>每件只能登記一次，送出後不能更改；要修改請找工作人員</li>
-      <li>衣服會在尾牙後統一發放</li>
+      <li>衣服到貨後，寄送到你填的收件地址</li>
     </ul>
   </div>
 </main>
@@ -99,7 +102,7 @@ $('findBtn').onclick = function () {
     if (d.status !== 'ok') return msg('m1', d.message || '查詢失敗');
     msg('m1', '');
     S.phone = ph; S.items = d.items; S.pick = {};
-    d.items.forEach(function (it) { S.pick[it.row] = { style: it.style || (it.styles.length === 1 ? it.styles[0] : ''), size: it.size }; });
+    d.items.forEach(function (it) { S.pick[it.row] = { style: it.style || (it.styles.length === 1 ? it.styles[0] : ''), size: it.size, rname: it.rname || it.winner || '', rphone: it.rphone || ph, addr: it.addr || '' }; });
     render();
     $('items').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }).catch(function () { $('findBtn').disabled = false; msg('m1', '連線失敗，請再試一次'); });
@@ -113,7 +116,8 @@ function render() {
       '<h2>' + esc(it.winner) + ' 抽中：' + esc(it.type) + '</h2>' +
       '<p class="prize">' + esc(it.no) + ' 號・' + esc(it.prize) + '</p>' +
       '<span class="saved">已登記：' + esc(it.style) + '・' + esc(it.size) + '</span>' +
-      '<p style="margin:0;font-size:14px;color:var(--mute)">送出後不能更改，要修改請找工作人員。衣服尾牙後發放。</p>' +
+      '<p style="margin:0 0 8px;font-size:15px">寄送：' + esc(it.rname) + '｜' + esc(it.rphone) + '<br>' + esc(it.addr) + '</p>' +
+      '<p style="margin:0;font-size:14px;color:var(--mute)">送出後不能更改，要修改請找工作人員。衣服到貨後寄送。</p>' +
       '<div class="m"></div></div>';
     return '<div class="card" data-row="' + it.row + '">' +
       '<p class="step">STEP 2' + (S.items.length > 1 ? '・第 ' + (i + 1) + ' 件' : '') + '</p>' +
@@ -125,6 +129,9 @@ function render() {
       '<span class="lbl">尺寸</span><div class="opts">' + it.sizes.map(function (s) {
         return '<button class="opt sz' + (p.size === s ? ' on' : '') + '" data-k="size" data-v="' + esc(s) + '">' + esc(s) + '</button>';
       }).join('') + '</div>' +
+      '<div class="ship"><span class="lbl">收件人</span><input type="text" data-f="rname" maxlength="30" autocomplete="name" value="' + esc(p.rname) + '">' +
+      '<span class="lbl">收件電話</span><input type="text" inputmode="numeric" data-f="rphone" maxlength="12" autocomplete="tel" value="' + esc(p.rphone) + '">' +
+      '<span class="lbl">收件地址</span><textarea data-f="addr" maxlength="200" autocomplete="street-address" placeholder="郵遞區號＋縣市＋區＋路街＋號＋樓">' + esc(p.addr) + '</textarea></div>' +
       '<button class="btn save"' + (p.style && p.size ? '' : ' disabled') + '>送出登記</button>' +
       '<div class="m"></div></div>';
   }).join('');
@@ -133,6 +140,9 @@ function render() {
     Array.prototype.forEach.call(card.querySelectorAll('.opt'), function (b) {
       b.onclick = function () { S.pick[row][b.getAttribute('data-k')] = b.getAttribute('data-v'); render(); };
     });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-f]'), function (el) {
+      el.oninput = function () { S.pick[row][el.getAttribute('data-f')] = el.value; };
+    });
     var sv = card.querySelector('.save'); if (sv) sv.onclick = function () { save(row, card); };
   });
 }
@@ -140,14 +150,18 @@ function render() {
 function save(row, card) {
   var p = S.pick[row], btn = card.querySelector('.save'), m = card.querySelector('.m');
   if (!p.style || !p.size) return;
-  if (!confirm('確定登記「' + p.style + '・' + p.size + '」？\n送出後不能更改。')) return;
+  var rname = String(p.rname || '').trim(), rphone = String(p.rphone || '').replace(/\D/g, ''), addr = String(p.addr || '').trim();
+  if (!rname) { m.innerHTML = '<div class="msg err">請填收件人</div>'; return; }
+  if (rphone.length < 9) { m.innerHTML = '<div class="msg err">請填收件電話</div>'; return; }
+  if (addr.length < 8) { m.innerHTML = '<div class="msg err">請填完整的收件地址</div>'; return; }
+  if (!confirm('確定登記「' + p.style + '・' + p.size + '」？\n寄送：' + rname + '｜' + rphone + '\n' + addr + '\n送出後不能更改。')) return;
   btn.disabled = true; m.innerHTML = '<div class="msg info">送出中…</div>';
-  post({ action: 'sizesave', phone: S.phone, row: row, style: p.style, size: p.size }).then(function (d) {
+  post({ action: 'sizesave', phone: S.phone, row: row, style: p.style, size: p.size, rname: rname, rphone: rphone, addr: addr }).then(function (d) {
     if (d.status !== 'ok') { btn.disabled = false; m.innerHTML = '<div class="msg err">' + esc(d.message || '登記失敗') + '</div>'; return; }
     S.items = S.items.map(function (x) { return String(x.row) === String(row) ? d.item : x; });
     render();
     var c = document.querySelector('#items .card[data-row="' + row + '"] .m');
-    if (c) c.innerHTML = '<div class="msg ok">登記完成：' + esc(d.item.style) + '・' + esc(d.item.size) + '，衣服尾牙後發放</div>';
+    if (c) c.innerHTML = '<div class="msg ok">登記完成：' + esc(d.item.style) + '・' + esc(d.item.size) + '，衣服到貨後寄送</div>';
   }).catch(function () { btn.disabled = false; m.innerHTML = '<div class="msg err">連線失敗，請再試一次</div>'; });
 }
 </script>
