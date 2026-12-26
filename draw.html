@@ -182,16 +182,19 @@ var rolling = false;
 var vWinner = '';
 var batch = null;
 // 三個階段（依獎品編號）
-var STAGES = [{ n: 1, name: '第一階段', from: 1, to: 27, maxNo: 27 }, { n: 2, name: '第二階段', from: 28, to: 54, maxNo: 54 }, { n: 3, name: '第三階段', from: 55, to: 92, maxNo: 79 }];
+var STAGES = [{ n: 1, name: '第一階段', from: 1, to: 27, maxNo: 27 }, { n: 2, name: '第二階段', from: 28, to: 54, maxNo: 54 }, { n: 3, name: '第三階段', from: 55, to: 93, maxNo: 79 }];
 // 這些廠商的獎品排在第一階段最前面，依這個順序抽（編號不變）
 var FIRST_SPONSORS = ['望山遂', '浪花花藝'];
+// 這些廠商的獎品排在整個抽獎的最後一項（在 Dyson、Garmin 之後）
+var LAST_SPONSORS = ['Peeta'];
+function isLast(p) { return LAST_SPONSORS.some(function (k) { return String(p.sponsor).indexOf(k) >= 0; }); }
 function firstRank(p) { for (var i = 0; i < FIRST_SPONSORS.length; i++) if (String(p.sponsor).indexOf(FIRST_SPONSORS[i]) >= 0) return i; return -1; }
 function stageOf(p) { if (firstRank(p) >= 0) return STAGES[0]; var no = Number(p.no); for (var i = 0; i < STAGES.length; i++) if (no <= STAGES[i].maxNo) return STAGES[i]; return STAGES[STAGES.length - 1]; }
 function arrangePrizes() {   // 把指定廠商移到最前面，並依實際排序算出各階段是第幾～第幾份
-  var first = [], rest = [];
-  D.prizes.forEach(function (x) { (firstRank(x) >= 0 ? first : rest).push(x); });
+  var first = [], rest = [], last = [];
+  D.prizes.forEach(function (x) { (firstRank(x) >= 0 ? first : isLast(x) ? last : rest).push(x); });
   first.sort(function (a, b) { return firstRank(a) - firstRank(b) || Number(a.no) - Number(b.no); });
-  D.prizes = first.concat(rest);
+  D.prizes = first.concat(rest, last);
   STAGES.forEach(function (st) { st.from = 0; st.to = 0; });
   D.prizes.forEach(function (x, i) { var st = stageOf(x); if (!st.from) st.from = i + 1; st.to = i + 1; });
 }
