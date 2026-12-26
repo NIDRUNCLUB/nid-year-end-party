@@ -259,8 +259,8 @@ function pool() { var u = usedPids(); return D.people.filter(function (p) { retu
 function prizeByRow(row) { return D.prizes.concat(D.coachPrize).filter(function (p) { return p.row === row; })[0]; }
 function nextPrize() { var p = D.prizes.filter(function (x) { return x.status !== '已抽出'; })[0]; return p ? p.row : null; }
 function isBig(p) { return /dyson|garmin/i.test(p.sponsor + p.prize); }
-// 從 row 開始，往後湊同廠商、同品項、還沒抽的獎品（最多 5 份；大獎一次一個）
-var BATCH_MAX = 5;
+// 從 row 開始，往後湊同廠商、同品項、還沒抽的獎品（最多 7 份；大獎一次一個）
+var BATCH_MAX = 7;
 function groupFrom(row) {
   var list = D.prizes, i = -1;
   for (var k = 0; k < list.length; k++) if (list[k].row === row) { i = k; break; }
@@ -411,7 +411,7 @@ function startBatch(g) {
   g.forEach(function () { batch.picks.push(left.splice(rnd(left.length), 1)[0]); });
   $('roller').classList.add('hide'); $('who').textContent = ''; $('actMain').innerHTML = '';
   var box = $('batch');
-  box.style.gridTemplateColumns = 'repeat(' + g.length + ',minmax(0,1fr))';
+  box.style.gridTemplateColumns = 'repeat(' + (g.length > 5 ? Math.ceil(g.length / 2) : g.length) + ',minmax(0,1fr))';
   box.innerHTML = g.map(function (p, k) {
     return '<div class="bc" id="bc' + k + '"><span class="pt">' + esc(p.part) + '</span><div class="nm"></div><div class="dt"></div><div class="ba"></div></div>';
   }).join('');
